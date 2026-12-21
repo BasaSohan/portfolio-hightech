@@ -1,0 +1,269 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useReducedMotion } from "framer-motion";
+import { ArrowDownRight, ArrowUpRight, Download, Mail } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { profile } from "@/data/content";
+import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
+import { SceneBoundary, supportsWebGL } from "@/components/three/scene-boundary";
+import { useIntroDone } from "@/components/providers/lenis-provider";
+import { Magnetic } from "@/components/motion/magnetic";
+import { isLowPowerDevice } from "@/lib/motion";
+
+const HeroScene = dynamic(() => import("@/components/three/hero-scene"), {
+  ssr: false,
+});
+
+export function Hero() {
+  const root = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const introDone = useIntroDone();
+  const [mountScene, setMountScene] = useState(false);
+  const [sceneVisible, setSceneVisible] = useState(false);
+  const [sceneActive, setSceneActive] = useState(true);
+  const sceneShell = useRef<HTMLDivElement>(null);
+  const handleSceneReady = useCallback(() => setSceneVisible(true), []);
+
+  // Stop the WebGL loop while the hero is scrolled out of view.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setSceneActive(entry.isIntersecting),
+      { threshold: 0.02 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Mount the WebGL scene only after first paint, when the viewport is idle,
+  // and only on desktop. Tablets and phones keep the light CSS backdrop so the
+  // core never sits behind the headline.
+  useEffect(() => {
+    if (reduced) return;
+    const smallScreen = window.matchMedia("(max-width: 1023px)");
+    if (smallScreen.matches || isLowPowerDevice() || !supportsWebGL()) return;
+
+    const start = () => setMountScene(true);
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+    let timeoutId = 0;
+    if (w.requestIdleCallback) {
+      w.requestIdleCallback(start, { timeout: 1400 });
+    } else {
+      timeoutId = window.setTimeout(start, 500);
+    }
+
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setSceneVisible(false);
+        setMountScene(false);
+      }
+    };
+    smallScreen.addEventListener("change", onChange);
+    return () => {
+      if (timeoutId) window.clearTimeout(timeoutId);
+      smallScreen.removeEventListener("change", onChange);
+    };
+  }, [reduced]);
+
+  // If the GPU drops the WebGL context, stop the scene and keep the CSS fallback.
+  useEffect(() => {
+    const el = sceneShell.current;
+    if (!el) return;
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      setSceneVisible(false);
+      setMountScene(false);
+    };
+    el.addEventListener("webglcontextlost", onLost, true);
+    return () => el.removeEventListener("webglcontextlost", onLost, true);
+  }, []);
+
+  // Hero entrance choreography: name letters, role lines, intro words, CTAs, stats.
+  // Starts when the opening curtain lifts, then hands over to a gentle scroll exit.
+  useEffect(() => {
+    if (reduced || !introDone || !root.current) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(".hero-letter", { yPercent: 115, rotateX: -55, opacity: 0, duration: 1.05, stagger: 0.05 }, 0.15)
+        .from(".hero-reveal", { y: 22, opacity: 0, duration: 0.75, stagger: 0.09 }, 0.5)
+        .from(".hero-word", { y: 14, opacity: 0, filter: "blur(6px)", duration: 0.55, stagger: 0.012, ease: "power2.out" }, 0.75)
+        .from(".hero-role", { x: -16, opacity: 0, duration: 0.6, stagger: 0.09 }, 0.68)
+        .from(".hero-cta", { y: 18, opacity: 0, duration: 0.6, stagger: 0.06 }, 0.95)
+        .from(".hero-stat", { y: 16, opacity: 0, duration: 0.6, stagger: 0.07 }, 1.05);
+
+      // Smooth hand-off into About: content lifts and softens slightly as the hero leaves.
+      gsap.to(".hero-parallax", {
+        yPercent: -6,
+        opacity: 0.35,
+        ease: "none",
+        scrollTrigger: {
+          trigger: root.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.5,
+        },
+      });
+    }, root);
+    return () => ctx.revert();
+  }, [reduced, introDone]);
+
+  const nameTop = "Sohan";
+  const nameBottom = "Basa";
+
+  return (
+    <section id="top" ref={root} className="hero-wrap" aria-label="Introduction">
+      {/* static backdrop (also the reduced-motion / no-WebGL fallback) */}
+      <div className="hero-fallback" aria-hidden="true" />
+      <div className="hero-mobile-art lg:hidden" aria-hidden="true" />
+      <div className="hero-glow hero-glow-cobalt" aria-hidden="true" />
+      <div className="hero-glow hero-glow-lime" aria-hidden="true" />
+      <div className="bg-grid absolute inset-0 opacity-70" aria-hidden="true" />
+      <div className="hero-vignette absolute inset-0" aria-hidden="true" />
+
+      {/* 3D centrepiece */}
+      <div
+        ref={sceneShell}
+        className="hero-canvas-shell pointer-events-none absolute inset-0 lg:left-[46%]"
+        style={{
+          opacity: sceneVisible ? 1 : 0,
+          transform: sceneVisible ? "scale(1)" : "scale(1.05)",
+          transition: "opacity 1.8s ease, transform 2.2s cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+        aria-hidden="true"
+      >
+        {mountScene && (
+          <SceneBoundary onError={() => setSceneVisible(false)}>
+            <div className="hero-canvas">
+              <HeroScene onReady={handleSceneReady} active={sceneActive} />
+            </div>
+          </SceneBoundary>
+        )}
+      </div>
+
+      {/* content */}
+      <div className="container-x hero-parallax relative z-10">
+        <div className="max-w-[760px] [perspective:900px]">
+          <div className="hero-reveal hero-badge mb-5">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-lime" />
+            </span>
+            <span className="mono-label !text-[0.64rem] text-ivory/85">B.Tech CSE @ KMIT · Hyderabad</span>
+            <span className="hidden items-center gap-2.5 sm:inline-flex">
+              <span className="h-3 w-px bg-ivory/20" aria-hidden="true" />
+              <span className="mono-label !text-[0.64rem] text-cobalt-soft">Open to opportunities</span>
+            </span>
+          </div>
+
+          <h1 className="hero-title mb-5" aria-label={`${nameTop} ${nameBottom}`}>
+            <span className="block overflow-hidden pb-1" aria-hidden="true">
+              {nameTop.split("").map((ch, i) => (
+                <span key={i} className="hero-letter">
+                  {ch}
+                </span>
+              ))}
+            </span>
+            <span className="hero-name-accent block overflow-hidden pb-3" aria-hidden="true">
+              {nameBottom.split("").map((ch, i) => (
+                <span key={i} className="hero-letter">
+                  {ch}
+                </span>
+              ))}
+              <span className="hero-name-dot" />
+            </span>
+          </h1>
+
+          <div className="hero-roles mb-5 flex max-w-[760px] flex-wrap gap-x-5 gap-y-2.5">
+            {profile.roles.map((role, i) => (
+              <span key={role} className="hero-role">
+                <span className="hero-role-text">{role}</span>
+                {i < profile.roles.length - 1 && (
+                  <span className="ml-2 hidden font-mono text-xs text-dim sm:inline" aria-hidden="true">
+                    /
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+
+          <p className="hero-intro mb-7 max-w-[560px] text-[0.98rem] leading-[1.75] text-muted sm:text-[1.04rem]">
+            {profile.intro.split(" ").map((word, i) => (
+              <span key={i} className="hero-word inline-block">
+                {word}
+                {i < profile.intro.split(" ").length - 1 ? "\u00A0" : ""}
+              </span>
+            ))}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Magnetic>
+              <a href="#projects" className="hero-cta btn btn-primary btn-sheen">
+                Explore selected work <ArrowUpRight size={16} />
+              </a>
+            </Magnetic>
+            <a href={profile.resume} download className="hero-cta btn btn-ghost">
+              <Download size={15} /> Download résumé
+            </a>
+            {/* Wrapper hides the button on phones: .btn sets its own display. */}
+            <span className="hidden sm:block">
+              <a href="#contact" className="hero-cta btn btn-ghost">
+                <Mail size={15} /> Contact
+              </a>
+            </span>
+            <span className="hero-cta mx-1 hidden h-6 w-px bg-ivory/12 sm:block" aria-hidden="true" />
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub profile"
+              className="hero-cta nav-icon-btn shrink-0"
+            >
+              <GithubIcon className="h-[17px] w-[17px]" />
+            </a>
+            <a
+              href={profile.linkedin}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn profile"
+              className="hero-cta nav-icon-btn shrink-0"
+            >
+              <LinkedinIcon className="h-[17px] w-[17px]" />
+            </a>
+          </div>
+
+          <div className="hero-meta mt-8 grid grid-cols-2 gap-y-5 pt-6 sm:grid-cols-4 sm:gap-y-0">
+            {profile.stats.map((s) => (
+              <div
+                key={s.label}
+                className="hero-stat sm:border-l sm:border-ivory/10 sm:pl-5 sm:first:border-l-0 sm:first:pl-0"
+              >
+                <div className="stat-num">{s.value}</div>
+                <div className="mono-label mt-1.5 !text-[0.6rem] text-dim">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="container-x pointer-events-none absolute inset-x-0 bottom-5 z-10 hidden items-end justify-between md:flex">
+        <a href="#about" className="scroll-cue pointer-events-auto" aria-label="Scroll to About section">
+          <span className="scroll-cue-line" aria-hidden="true" />
+          <span className="flex flex-col gap-1">
+            <span>Scroll to explore</span>
+            <span className="inline-flex items-center gap-1 text-dim">
+              About the work <ArrowDownRight size={12} />
+            </span>
+          </span>
+        </a>
+        <span className="mono-label hidden !text-[0.62rem] text-dim xl:inline-flex">
+          Move cursor to turn the core
+        </span>
+      </div>
+    </section>
+  );
+}

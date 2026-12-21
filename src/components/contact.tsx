@@ -1,0 +1,147 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { contactLinks, profile } from "@/data/content";
+import { Reveal } from "@/components/reveal";
+import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
+import { Magnetic } from "@/components/motion/magnetic";
+import { prefersReducedMotion } from "@/lib/motion";
+
+export function Contact() {
+  const root = useRef<HTMLElement>(null);
+
+  // Slow drift of the background glow as the closing section passes through.
+  useEffect(() => {
+    if (!root.current || prefersReducedMotion()) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".contact-aura",
+        { yPercent: -10 },
+        {
+          yPercent: 10,
+          ease: "none",
+          scrollTrigger: {
+            trigger: root.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.5,
+          },
+        },
+      );
+    }, root);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      id="contact"
+      ref={root}
+      aria-labelledby="contact-title"
+      className="relative overflow-hidden bg-obsidian py-28 md:py-40"
+    >
+      <div
+        className="contact-aura aurora left-1/2 top-1/2 h-[560px] w-[780px] -translate-x-1/2 -translate-y-1/2 bg-cobalt/25"
+        aria-hidden="true"
+      />
+      <div className="bg-grid absolute inset-0 opacity-50" aria-hidden="true" />
+
+      <div className="container-x relative">
+        <Reveal>
+          <div className="mb-6 flex items-center gap-3">
+            <span className="sec-index">07</span>
+            <span className="h-px w-10 origin-left bg-cobalt-soft/50" aria-hidden="true" />
+            <span className="mono-label text-slate">Contact</span>
+          </div>
+          <h2 id="contact-title" className="max-w-[16ch] font-serif text-[clamp(2.9rem,7.4vw,6.6rem)] leading-[0.9] tracking-[-0.03em] text-ivory">
+            Let&apos;s build something <span className="italic text-cobalt-soft">that works.</span>
+          </h2>
+          <p className="mt-7 max-w-xl text-[1rem] leading-[1.75] text-muted">
+            I am open to internships and entry-level roles in data analytics, AI/ML and software development. Send a message and I
+            will reply.
+          </p>
+        </Reveal>
+
+        <div className="mt-14 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <Reveal y={32}>
+            <div className="card flex h-full flex-col justify-between p-7 sm:p-9 md:p-10">
+              <div>
+                <div className="mb-5 flex items-center gap-2 font-mono text-[0.66rem] tracking-[0.16em] text-cobalt-soft uppercase">
+                  <span className="eyebrow-dot" aria-hidden="true" /> Best way to reach me
+                </div>
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="group inline-flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 py-1 font-serif text-[1.7rem] leading-[1.05] tracking-[-0.01em] text-ivory transition-colors hover:text-cobalt-soft sm:text-[2.35rem]"
+                >
+                  <Mail size={24} className="text-cobalt-soft" />
+                  <span className="contact-email">{profile.email}</span>
+                  <ArrowUpRight
+                    size={22}
+                    className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cobalt-soft"
+                  />
+                </a>
+                <p className="mt-5 max-w-md text-[0.94rem] leading-[1.75] text-muted">
+                  Based in {profile.location}. I reply to every professional message, and I am happy to share code walkthroughs or
+                  references from my projects.
+                </p>
+              </div>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Magnetic strength={8}>
+                  <a href={`mailto:${profile.email}`} className="btn btn-primary btn-sheen">
+                    <Mail size={15} /> Send an email
+                  </a>
+                </Magnetic>
+                <a href={profile.linkedin} target="_blank" rel="noreferrer" className="btn btn-ghost">
+                  Connect on LinkedIn
+                </a>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.12} y={32}>
+            <div className="grid h-full gap-4">
+              {contactLinks
+                .filter((l) => l.icon !== "mail")
+                .map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="card group flex items-center justify-between gap-4 p-6"
+                  >
+                    <div className="flex items-center gap-4">
+                      <span className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.04] text-ivory">
+                        {link.icon === "github" ? <GithubIcon className="h-5 w-5" /> : <LinkedinIcon className="h-5 w-5" />}
+                      </span>
+                      <div>
+                        <div className="mono-label !text-[0.66rem] text-dim">{link.label}</div>
+                        <div className="mt-1 text-[0.98rem] font-medium text-ivory">{link.value}</div>
+                      </div>
+                    </div>
+                    <ArrowUpRight
+                      size={18}
+                      className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cobalt-soft"
+                    />
+                  </a>
+                ))}
+              <div className="glass flex items-center gap-3 rounded-[24px] p-6">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-lime" />
+                </span>
+                <p className="text-[0.9rem] leading-relaxed text-muted">
+                  <span className="text-ivory">Open to opportunities</span> — internships and entry-level roles in Hyderabad or
+                  remote.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}

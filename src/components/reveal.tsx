@@ -1,0 +1,125 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import type { ReactNode } from "react";
+import { DURATION, EASE_OUT } from "@/lib/motion";
+
+export function Reveal({
+  children,
+  delay = 0,
+  y = 22,
+  scale,
+  className,
+}: {
+  children: ReactNode;
+  delay?: number;
+  y?: number;
+  /** Optional subtle scale entrance (for cards and covers). */
+  scale?: number;
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduced ? false : { opacity: 0, y, ...(scale !== undefined ? { scale } : {}) }}
+      whileInView={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: "-70px 0px" }}
+      transition={{ duration: DURATION.reveal, delay, ease: EASE_OUT }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Section heading with a masked word-by-word title reveal. The heading text is
+ * always real text: reduced-motion users get the plain heading.
+ * `tone="light"` adapts the colours for ivory editorial sections.
+ */
+export function SectionHeading({
+  index,
+  eyebrow,
+  title,
+  description,
+  tone = "dark",
+  className,
+  id,
+}: {
+  index: string;
+  eyebrow: string;
+  title: string;
+  description?: string;
+  tone?: "dark" | "light";
+  className?: string;
+  /** Heading id, so the section can point at it with aria-labelledby. */
+  id?: string;
+}) {
+  const reduced = useReducedMotion();
+  const words = title.split(" ");
+  const light = tone === "light";
+  return (
+    <div className={`max-w-3xl ${className ?? "mb-12 md:mb-16"}`}>
+      <motion.div
+        className="mb-5 flex items-center gap-3"
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px 0px" }}
+        transition={{ duration: 0.6, ease: EASE_OUT }}
+      >
+        <span className="sec-index">{index}</span>
+        <span
+          className={`h-px w-10 origin-left ${light ? "bg-cobalt-ink/50" : "bg-cobalt-soft/50"}`}
+          aria-hidden="true"
+        />
+        <span className={`mono-label ${light ? "text-ash" : "text-slate"}`}>{eyebrow}</span>
+      </motion.div>
+
+      {reduced ? (
+        <h2 id={id} className="sec-title">
+          {title}
+        </h2>
+      ) : (
+        // The observer sits on the unclipped heading. The masked words start
+        // fully inside an overflow-hidden box, so observing them directly
+        // would never report an intersection.
+        <motion.h2
+          id={id}
+          className="sec-title"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-10% 0px" }}
+        >
+          {words.map((word, i) => (
+            <span key={`${word}-${i}`}>
+              <span className="inline-block overflow-hidden pb-[0.1em] align-bottom">
+                <motion.span
+                  className="inline-block"
+                  variants={{
+                    hidden: { y: "112%" },
+                    show: { y: "0%", transition: { duration: 0.85, delay: i * 0.05, ease: EASE_OUT } },
+                  }}
+                >
+                  {word}
+                </motion.span>
+              </span>
+              {i < words.length - 1 ? " " : ""}
+            </span>
+          ))}
+        </motion.h2>
+      )}
+
+      {description && (
+        <motion.p
+          className={`sec-desc mt-5 max-w-xl ${light ? "text-ash" : "text-muted"}`}
+          initial={reduced ? false : { opacity: 0, y: 12 }}
+          whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-40px 0px" }}
+          transition={{ duration: DURATION.base, delay: 0.2, ease: EASE_OUT }}
+        >
+          {description}
+        </motion.p>
+      )}
+    </div>
+  );
+}
