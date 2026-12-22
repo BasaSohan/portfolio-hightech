@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { Nav } from "@/components/nav";
+import { Footer } from "@/components/footer";
+import { CustomCursor } from "@/components/providers/custom-cursor";
+import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
+import { Haptics } from "@/components/motion/haptics";
+import { ScrollEffects } from "@/components/motion/scroll-effects";
 
-const inter = Inter({
+const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-sans",
   display: "swap",
 });
 
@@ -14,17 +21,10 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
+  weight: ["400", "500", "600"],
+  variable: "--font-ibm-plex-mono",
   display: "swap",
 });
 
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sohan Basa — Data Analytics · AI/ML · Software Development",
     description:
-      "B.Tech CSE student at KMIT. Data analytics, AI/ML and full-stack engineering projects with honest evaluation.",
+      "B.Tech CSE student at KMIT. Data analytics, AI/ML and full-stack engineering projects with measured results.",
     url: siteUrl,
     siteName: "Sohan Basa Portfolio",
     locale: "en_US",
@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Sohan Basa — Data Analytics · AI/ML · Software Development",
     description:
-      "B.Tech CSE student at KMIT. Data analytics, AI/ML and full-stack engineering projects with honest evaluation.",
+      "B.Tech CSE student at KMIT. Data analytics, AI/ML and full-stack engineering projects with measured results.",
   },
 };
 
@@ -73,6 +73,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+// Runs before the page paints, so a saved Focus Mode never flashes motion.
+const focusModeScript = "try{if(localStorage.getItem('sb-focus')==='1')document.documentElement.dataset.focus='1'}catch(e){}";
+
 export default function RootLayout({
   children,
 }: {
@@ -81,10 +84,25 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrains.variable}`}
+      className={`${plexSans.variable} ${spaceGrotesk.variable} ${plexMono.variable}`}
       suppressHydrationWarning
     >
-      <body className="font-body bg-obsidian text-ivory antialiased">{children}</body>
+      <body className="font-body bg-obsidian text-ivory antialiased">
+        <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
+        <CustomCursor />
+        <KeyboardShortcuts />
+        <Haptics />
+        <ScrollEffects />
+        <a
+          href="#main-content"
+          className="skip-link sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-matrix-green focus:px-4 focus:py-2 focus:text-obsidian focus:transition-all focus:duration-200"
+        >
+          Skip to content
+        </a>
+        <Nav />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

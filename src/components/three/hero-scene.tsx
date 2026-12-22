@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AdaptiveDpr, ContactShadows, Environment, Float, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
@@ -9,16 +9,16 @@ import * as THREE from "three";
  * HeroScene — "Signal Core".
  * A crystalline computation core wrapped in two rotating wireframe lattices and
  * three orbital rings. Small data nodes travel along the rings. The palette is
- * obsidian glass, electric cobalt, ivory metal and one lime indicator.
+ * obsidian glass, neon green, matrix blue, ivory metal and one amber indicator.
  * Mouse movement turns the whole system with smooth damping.
  */
 
 const damp = THREE.MathUtils.damp;
 
-const COBALT = "#4169ff";
-const COBALT_SOFT = "#8ea2ff";
+const GREEN = "#00ff41";
+const BLUE = "#0055ff";
 const IVORY = "#f2f0e8";
-const LIME = "#c7f36b";
+const AMBER = "#ffaa00";
 
 interface OrbitNode {
   radius: number;
@@ -68,7 +68,7 @@ function SignalCore() {
           phase: (i / 15) * Math.PI * 2 * 2.1,
           speed: 0.2 + (i % 4) * 0.05,
           size: 0.04 + (i % 3) * 0.014,
-          color: i % 7 === 0 ? LIME : i % 2 === 0 ? COBALT_SOFT : IVORY,
+          color: i % 7 === 0 ? AMBER : i % 2 === 0 ? BLUE : IVORY,
           octa: i % 5 === 0,
         };
       }),
@@ -81,17 +81,17 @@ function SignalCore() {
     const g = root.current;
     if (!g) return;
 
-    // Entrance: rise, settle and spin in over ~1.5s, eased out.
-    const intro = Math.min(1, t / 1.5);
+    // Entrance: rise, settle and spin in over 0.8s, eased out.
+    const intro = Math.min(1, t / 0.8);
     const ease = 1 - Math.pow(1 - intro, 3);
 
     // Pointer-responsive rotation with smooth damping.
-    const targetY = pointer.current.x * 0.58 + Math.sin(t * 0.17) * 0.08;
+    const targetY = pointer.current.x * 0.58 + Math.sin(t * 0.25) * 0.08;
     const targetX = -pointer.current.y * 0.34 + Math.cos(t * 0.21) * 0.04;
     g.rotation.y = damp(g.rotation.y, targetY, 3.2, d);
     g.rotation.x = damp(g.rotation.x, targetX, 3.2, d);
     g.position.y = damp(g.position.y, -0.1 + Math.sin(t * 0.5) * 0.07 + (1 - ease) * -0.35, 4, d);
-    g.scale.setScalar(0.72 + 0.2 * ease);
+    g.scale.setScalar(0.85);
 
     if (core.current) {
       core.current.rotation.y = t * 0.24;
@@ -141,17 +141,17 @@ function SignalCore() {
 
   return (
     <group ref={root} position={[0, -0.1, 0]} scale={0.82}>
-      {/* Faceted obsidian-cobalt core */}
+      {/* Faceted obsidian-green core */}
       <mesh ref={core}>
         <icosahedronGeometry args={[0.66, 1]} />
         <meshPhysicalMaterial
-          color="#0e1730"
+          color="#04160f"
           metalness={0.92}
           roughness={0.16}
           clearcoat={1}
           clearcoatRoughness={0.08}
           envMapIntensity={1.5}
-          emissive="#0a1a4a"
+          emissive="#003b1f"
           emissiveIntensity={0.45}
           flatShading
         />
@@ -159,23 +159,23 @@ function SignalCore() {
       {/* Wireframe line work around the core */}
       <mesh scale={1.09} raycast={() => null}>
         <icosahedronGeometry args={[0.66, 1]} />
-        <meshBasicMaterial color={COBALT} wireframe transparent opacity={0.55} toneMapped={false} />
+        <meshBasicMaterial color={GREEN} wireframe transparent opacity={0.55} toneMapped={false} />
       </mesh>
 
-      {/* Small luminous centre + lime indicator */}
+      {/* Small luminous centre + amber indicator */}
       <mesh ref={atom} raycast={() => null}>
         <icosahedronGeometry args={[0.17, 0]} />
-        <meshBasicMaterial color={COBALT_SOFT} toneMapped={false} />
+        <meshBasicMaterial color={BLUE} toneMapped={false} />
       </mesh>
       <mesh position={[0, 0, 0]} raycast={() => null}>
         <sphereGeometry args={[0.055, 12, 12]} />
-        <meshBasicMaterial color={LIME} toneMapped={false} />
+        <meshBasicMaterial color={AMBER} toneMapped={false} />
       </mesh>
 
       {/* Rotating wireframe lattices: the computational shell */}
       <mesh ref={latticeA} raycast={() => null}>
         <icosahedronGeometry args={[1.18, 1]} />
-        <meshBasicMaterial color={COBALT} wireframe transparent opacity={0.2} toneMapped={false} />
+        <meshBasicMaterial color={GREEN} wireframe transparent opacity={0.2} toneMapped={false} />
       </mesh>
       <mesh ref={latticeB} raycast={() => null}>
         <icosahedronGeometry args={[1.62, 1]} />
@@ -185,11 +185,11 @@ function SignalCore() {
       {/* Orbital rings */}
       <mesh ref={ringA} rotation={[1.35, 0, 0]} raycast={() => null}>
         <torusGeometry args={[1.5, 0.012, 12, 220]} />
-        <meshStandardMaterial color="#b9c0cc" metalness={1} roughness={0.2} envMapIntensity={1.2} />
+        <meshStandardMaterial color="#8fc7d8" metalness={1} roughness={0.2} envMapIntensity={1.2} />
       </mesh>
       <mesh ref={ringB} rotation={[0.55, 0.4, 0]} raycast={() => null}>
         <torusGeometry args={[1.88, 0.008, 10, 220]} />
-        <meshStandardMaterial color={COBALT} metalness={0.8} roughness={0.25} emissive={COBALT} emissiveIntensity={0.55} toneMapped={false} />
+        <meshStandardMaterial color={GREEN} metalness={0.8} roughness={0.25} emissive={GREEN} emissiveIntensity={0.55} toneMapped={false} />
       </mesh>
       <mesh ref={ringC} rotation={[Math.PI / 2.7, 0, 0]} raycast={() => null}>
         <torusGeometry args={[2.14, 0.006, 8, 220]} />
@@ -221,7 +221,7 @@ function SignalCore() {
         <Float key={i} speed={1.05 + i * 0.15} rotationIntensity={0.5} floatIntensity={0.5}>
           <mesh position={[s.p[0], s.p[1], s.p[2]]} raycast={() => null}>
             <tetrahedronGeometry args={[s.s, 0]} />
-            <meshStandardMaterial color={COBALT_SOFT} metalness={0.9} roughness={0.18} envMapIntensity={1.2} />
+            <meshStandardMaterial color={BLUE} metalness={0.9} roughness={0.18} envMapIntensity={1.2} />
           </mesh>
         </Float>
       ))}
@@ -229,12 +229,132 @@ function SignalCore() {
   );
 }
 
+/* ------------------------------------------------------------------
+   Data field: particles begin as a noisy cloud and settle into clusters
+   as the visitor scrolls the hero. Positions are lerped on the CPU; one
+   typed array per point keeps the work small and allocation-free.
+   ------------------------------------------------------------------ */
+
+const FIELD_COUNT = 2400;
+const CLUSTER_TOTAL = 6;
+
+function smoothstep(v: number) {
+  const x = Math.min(1, Math.max(0, v));
+  return x * x * (3 - 2 * x);
+}
+
+function buildField() {
+  const noise = new Float32Array(FIELD_COUNT * 3);
+  const clustered = new Float32Array(FIELD_COUNT * 3);
+  const rnd = (i: number) => {
+    const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  // Cluster centres sit on a loose ring around the core, never in front of it.
+  const centred = Array.from({ length: CLUSTER_TOTAL }, (_, c) => {
+    const a = (c / CLUSTER_TOTAL) * Math.PI * 2 + 0.45;
+    const r = 2.95 + (c % 2) * 0.42;
+    return [Math.cos(a) * r, Math.sin(a * 1.7) * 0.95, Math.sin(a) * r] as const;
+  });
+
+  for (let i = 0; i < FIELD_COUNT; i++) {
+    // Noisy cloud: a flattened sphere shell.
+    const theta = rnd(i * 3 + 1) * Math.PI * 2;
+    const zAxis = rnd(i * 3 + 2) * 2 - 1;
+    const rad = Math.cbrt(rnd(i * 3 + 3)) * 3.6 + 0.35;
+    const ring = Math.sqrt(1 - zAxis * zAxis);
+    noise[i * 3] = Math.cos(theta) * ring * rad;
+    noise[i * 3 + 1] = zAxis * rad * 0.72;
+    noise[i * 3 + 2] = Math.sin(theta) * ring * rad;
+
+    // Ordered target: evenly spread inside a small sphere per cluster.
+    const centre = centred[i % CLUSTER_TOTAL];
+    const phi = rnd(i * 7 + 5) * Math.PI * 2;
+    const cosTheta = rnd(i * 7 + 6) * 2 - 1;
+    const sinTheta = Math.sqrt(1 - cosTheta * cosTheta);
+    const spread = 0.4 * Math.cbrt(rnd(i * 7 + 9));
+    clustered[i * 3] = centre[0] + Math.cos(phi) * sinTheta * spread;
+    clustered[i * 3 + 1] = centre[1] + cosTheta * spread;
+    clustered[i * 3 + 2] = centre[2] + Math.sin(phi) * sinTheta * spread;
+  }
+
+  return { noise, clustered };
+}
+
+function DataField({ progress }: { progress?: RefObject<number> }) {
+  const group = useRef<THREE.Points>(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  const { noise, clustered } = useMemo(buildField, []);
+  const positions = useMemo(() => noise.slice(), [noise]);
+
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.current.y = -((event.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+
+  useFrame((state, delta) => {
+    const points = group.current;
+    if (!points) return;
+    const d = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
+    const settled = smoothstep(progress?.current ?? 0);
+    const spin = t * 0.06 * settled;
+    const cosA = Math.cos(spin);
+    const sinA = Math.sin(spin);
+
+    // Cursor turns the whole field a little; damping keeps it soft.
+    points.rotation.y = damp(points.rotation.y, pointer.current.x * 0.3, 2.4, d);
+    points.rotation.x = damp(points.rotation.x, -pointer.current.y * 0.18, 2.4, d);
+
+    const attr = points.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const arr = attr.array as Float32Array;
+    for (let i = 0; i < FIELD_COUNT; i++) {
+      const i3 = i * 3;
+      // Rotate the cluster target around Y so the groups breathe.
+      const cx = clustered[i3] * cosA - clustered[i3 + 2] * sinA;
+      const cz = clustered[i3] * sinA + clustered[i3 + 2] * cosA;
+      const drift = Math.sin(t * 0.5 + i * 0.35) * 0.035 * settled;
+      const s = 1 - settled;
+      arr[i3] = noise[i3] * s + (cx + drift) * settled;
+      arr[i3 + 1] = noise[i3 + 1] * s + (clustered[i3 + 1] + drift * 0.6) * settled;
+      arr[i3 + 2] = noise[i3 + 2] * s + (cz + drift) * settled;
+    }
+    attr.needsUpdate = true;
+  });
+
+  return (
+    <points ref={group} raycast={() => null} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.026}
+        color={BLUE}
+        transparent
+        opacity={0.62}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        sizeAttenuation
+        toneMapped={false}
+      />
+    </points>
+  );
+}
+
 export default function HeroScene({
   onReady,
   active = true,
+  progress,
 }: {
   onReady?: () => void;
   active?: boolean;
+  /** 0 → 1 scroll progress of the hero: the data field clusters as it rises. */
+  progress?: RefObject<number>;
 }) {
   return (
     <Canvas
@@ -249,19 +369,20 @@ export default function HeroScene({
       <AdaptiveDpr pixelated />
 
       {/* Studio lighting built from coloured light panels (no external HDRI). */}
-      <ambientLight intensity={0.24} />
+      <ambientLight intensity={0.26} color="#7fd8ff" />
       <spotLight position={[4, 6, 5]} angle={0.45} penumbra={1} intensity={1.3} color="#ffffff" />
-      <pointLight position={[-4, -2, 3]} intensity={0.8} color={COBALT} />
+      <pointLight position={[-4, -2, 3]} intensity={0.8} color={GREEN} />
 
       <Environment resolution={256} frames={1}>
         <Lightformer form="rect" intensity={5.5} color={IVORY} position={[0, 5, 2]} scale={[10, 2.2, 1]} />
-        <Lightformer form="circle" intensity={8} color={COBALT} position={[-6, 1, 2]} scale={6} />
-        <Lightformer form="circle" intensity={6} color={COBALT_SOFT} position={[6, -1, 3]} scale={5} />
-        <Lightformer form="rect" intensity={2.2} color="#1b2a5e" position={[0, -5, 2]} scale={[10, 3, 1]} />
-        <Lightformer form="circle" intensity={2.4} color={LIME} position={[5, 3, -5]} scale={2.2} />
+        <Lightformer form="circle" intensity={8} color={GREEN} position={[-6, 1, 2]} scale={6} />
+        <Lightformer form="circle" intensity={6} color={BLUE} position={[6, -1, 3]} scale={5} />
+        <Lightformer form="rect" intensity={2.2} color="#06303a" position={[0, -5, 2]} scale={[10, 3, 1]} />
+        <Lightformer form="circle" intensity={2.4} color={AMBER} position={[5, 3, -5]} scale={2.2} />
       </Environment>
 
       <SignalCore />
+      <DataField progress={progress} />
 
       <ContactShadows
         position={[0, -2.05, 0]}
@@ -270,7 +391,7 @@ export default function HeroScene({
         blur={2.8}
         far={4.2}
         resolution={384}
-        color="#000000"
+        color="#00141a"
       />
 
       {/* Sparse atmospheric dust */}
@@ -306,7 +427,7 @@ function SphereDust() {
       </bufferGeometry>
       <pointsMaterial
         size={0.028}
-        color={COBALT_SOFT}
+        color={BLUE}
         transparent
         opacity={0.5}
         depthWrite={false}

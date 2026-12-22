@@ -36,7 +36,7 @@ export function TiltCard({
     const rect = el.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
     const py = (event.clientY - rect.top) / rect.height - 0.5;
-    el.style.transform = `perspective(1100px) rotateX(${(-py * maxTilt).toFixed(2)}deg) rotateY(${(px * maxTilt).toFixed(2)}deg) translateY(-4px)`;
+    el.style.transform = `perspective(1100px) rotateX(${(-py * maxTilt).toFixed(2)}deg) rotateY(${(px * maxTilt).toFixed(2)}deg) translateY(-6px) scale(1.012)`;
     el.style.setProperty("--glare-x", `${((px + 0.5) * 100).toFixed(1)}%`);
     el.style.setProperty("--glare-y", `${((py + 0.5) * 100).toFixed(1)}%`);
     el.style.setProperty("--glare-o", "1");

@@ -346,7 +346,7 @@ function Core() {
     <group ref={ref}>
       <mesh raycast={noRaycast}>
         <icosahedronGeometry args={[0.42, 1]} />
-        <meshBasicMaterial color="#4169ff" wireframe transparent opacity={0.62} toneMapped={false} />
+        <meshBasicMaterial color="#00ff41" wireframe transparent opacity={0.62} toneMapped={false} />
       </mesh>
       <mesh raycast={noRaycast}>
         <sphereGeometry args={[0.15, 24, 24]} />
@@ -354,11 +354,11 @@ function Core() {
       </mesh>
       <mesh raycast={noRaycast} rotation={[1.3, 0.3, 0]}>
         <torusGeometry args={[0.92, 0.008, 8, 160]} />
-        <meshBasicMaterial color="#c7f36b" transparent opacity={0.45} toneMapped={false} />
+        <meshBasicMaterial color="#ffaa00" transparent opacity={0.45} toneMapped={false} />
       </mesh>
       <mesh raycast={noRaycast} rotation={[0.6, 0.9, 0.4]}>
         <torusGeometry args={[1.25, 0.006, 8, 160]} />
-        <meshBasicMaterial color="#8ea2ff" transparent opacity={0.34} toneMapped={false} />
+        <meshBasicMaterial color="#0055ff" transparent opacity={0.34} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -437,6 +437,10 @@ export default function SkillsScene({
   onReady,
   active = true,
 }: SceneProps) {
+  // Level of detail: a very dense category turns off free orbit so the map
+  // keeps a steady, readable slow rotation instead.
+  const isSimpleView = categories.some((c) => c.skills.length > 15);
+
   return (
     <Canvas
       onCreated={() => onReady?.()}
@@ -454,20 +458,30 @@ export default function SkillsScene({
         onSelect={onSelect}
         onHoverSkill={onHoverSkill}
       />
-      <Sparkles count={54} scale={[9.5, 6, 7]} size={1.7} speed={0.2} opacity={0.3} color="#8ea2ff" />
-      <Sparkles count={26} scale={[9.5, 6, 7]} size={1.4} speed={0.15} opacity={0.24} color="#c7f36b" />
-      <OrbitControls
-        makeDefault
-        enablePan={false}
-        enableZoom={false}
-        enableDamping
-        dampingFactor={0.08}
-        rotateSpeed={0.55}
-        autoRotate
-        autoRotateSpeed={0.32}
-        minPolarAngle={Math.PI * 0.28}
-        maxPolarAngle={Math.PI * 0.72}
-      />
+      <Sparkles count={54} scale={[9.5, 6, 7]} size={1.7} speed={0.2} opacity={0.3} color="#00ff41" />
+      <Sparkles count={26} scale={[9.5, 6, 7]} size={1.4} speed={0.15} opacity={0.24} color="#ffaa00" />
+      {!isSimpleView ? (
+        <OrbitControls
+          makeDefault
+          enablePan={false}
+          enableZoom={false}
+          enableDamping
+          dampingFactor={0.08}
+          rotateSpeed={0.55}
+          autoRotate
+          autoRotateSpeed={0.32}
+          minPolarAngle={Math.PI * 0.28}
+          maxPolarAngle={Math.PI * 0.72}
+        />
+      ) : (
+        <OrbitControls
+          enablePan={false}
+          enableZoom={false}
+          enableRotate={false}
+          autoRotate
+          autoRotateSpeed={0.24}
+        />
+      )}
     </Canvas>
   );
 }

@@ -12,6 +12,7 @@ import { SceneBoundary, supportsWebGL } from "@/components/three/scene-boundary"
 import { useIntroDone } from "@/components/providers/lenis-provider";
 import { Magnetic } from "@/components/motion/magnetic";
 import { isLowPowerDevice } from "@/lib/motion";
+import { useFocusMode } from "@/lib/focus-mode";
 
 const HeroScene = dynamic(() => import("@/components/three/hero-scene"), {
   ssr: false,
@@ -24,7 +25,10 @@ export function Hero() {
   const [mountScene, setMountScene] = useState(false);
   const [sceneVisible, setSceneVisible] = useState(false);
   const [sceneActive, setSceneActive] = useState(true);
+  const [focusMode] = useFocusMode();
   const sceneShell = useRef<HTMLDivElement>(null);
+  // 0 → 1 scroll progress shared with the particle field in the 3D scene.
+  const fieldProgress = useRef(0);
   const handleSceneReady = useCallback(() => setSceneVisible(true), []);
 
   // Stop the WebGL loop while the hero is scrolled out of view.
@@ -43,15 +47,26 @@ export function Hero() {
   // and only on desktop. Tablets and phones keep the light CSS backdrop so the
   // core never sits behind the headline.
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || focusMode) {
+      setSceneVisible(false);
+      setMountScene(false);
+      return;
+    }
     const smallScreen = window.matchMedia("(max-width: 1023px)");
     if (smallScreen.matches || isLowPowerDevice() || !supportsWebGL()) return;
 
-    const start = () => setMountScene(true);
-    const w = window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+    let cancelled = false;
+    const start = () => {
+      if (!cancelled) setMountScene(true);
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    let idleId = 0;
     let timeoutId = 0;
     if (w.requestIdleCallback) {
-      w.requestIdleCallback(start, { timeout: 1400 });
+      idleId = w.requestIdleCallback(start, { timeout: 1400 });
     } else {
       timeoutId = window.setTimeout(start, 500);
     }
@@ -60,14 +75,19 @@ export function Hero() {
       if (event.matches) {
         setSceneVisible(false);
         setMountScene(false);
+      } else if (!isLowPowerDevice() && supportsWebGL()) {
+        // Desktop again: bring the scene back without a reload.
+        setMountScene(true);
       }
     };
     smallScreen.addEventListener("change", onChange);
     return () => {
+      cancelled = true;
+      if (idleId && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
       if (timeoutId) window.clearTimeout(timeoutId);
       smallScreen.removeEventListener("change", onChange);
     };
-  }, [reduced]);
+  }, [reduced, focusMode]);
 
   // If the GPU drops the WebGL context, stop the scene and keep the CSS fallback.
   useEffect(() => {
@@ -82,21 +102,21 @@ export function Hero() {
     return () => el.removeEventListener("webglcontextlost", onLost, true);
   }, []);
 
-  // Hero entrance choreography: name letters, role lines, intro words, CTAs, stats.
-  // Starts when the opening curtain lifts, then hands over to a gentle scroll exit.
+  // Hero entrance: two beats only. The name rises, then the content block
+  // settles in one quick stagger. Starts when the opening curtain lifts.
   useEffect(() => {
     if (reduced || !introDone || !root.current) return;
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".hero-letter", { yPercent: 115, rotateX: -55, opacity: 0, duration: 1.05, stagger: 0.05 }, 0.15)
-        .from(".hero-reveal", { y: 22, opacity: 0, duration: 0.75, stagger: 0.09 }, 0.5)
-        .from(".hero-word", { y: 14, opacity: 0, filter: "blur(6px)", duration: 0.55, stagger: 0.012, ease: "power2.out" }, 0.75)
-        .from(".hero-role", { x: -16, opacity: 0, duration: 0.6, stagger: 0.09 }, 0.68)
-        .from(".hero-cta", { y: 18, opacity: 0, duration: 0.6, stagger: 0.06 }, 0.95)
-        .from(".hero-stat", { y: 16, opacity: 0, duration: 0.6, stagger: 0.07 }, 1.05);
+      tl.from(".hero-letter", { yPercent: 115, opacity: 0, duration: 0.85, stagger: 0.04 }, 0.1).from(
+        ".hero-reveal, .hero-role, .hero-cta, .hero-stat",
+        { y: 18, opacity: 0, duration: 0.55, stagger: 0.05 },
+        0.35,
+      );
 
       // Smooth hand-off into About: content lifts and softens slightly as the hero leaves.
+      // The same trigger writes scroll progress for the particle field.
       gsap.to(".hero-parallax", {
         yPercent: -6,
         opacity: 0.35,
@@ -106,6 +126,9 @@ export function Hero() {
           start: "top top",
           end: "bottom top",
           scrub: 0.5,
+          onUpdate: (self) => {
+            fieldProgress.current = self.progress;
+          },
         },
       });
     }, root);
@@ -120,8 +143,9 @@ export function Hero() {
       {/* static backdrop (also the reduced-motion / no-WebGL fallback) */}
       <div className="hero-fallback" aria-hidden="true" />
       <div className="hero-mobile-art lg:hidden" aria-hidden="true" />
-      <div className="hero-glow hero-glow-cobalt" aria-hidden="true" />
-      <div className="hero-glow hero-glow-lime" aria-hidden="true" />
+      <div className="hero-mobile-clusters lg:hidden" aria-hidden="true" />
+      <div className="hero-glow hero-glow-green" aria-hidden="true" />
+      <div className="hero-glow hero-glow-blue" aria-hidden="true" />
       <div className="bg-grid absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="hero-vignette absolute inset-0" aria-hidden="true" />
 
@@ -139,7 +163,7 @@ export function Hero() {
         {mountScene && (
           <SceneBoundary onError={() => setSceneVisible(false)}>
             <div className="hero-canvas">
-              <HeroScene onReady={handleSceneReady} active={sceneActive} />
+              <HeroScene onReady={handleSceneReady} active={sceneActive && !focusMode} progress={fieldProgress} />
             </div>
           </SceneBoundary>
         )}
@@ -150,13 +174,13 @@ export function Hero() {
         <div className="max-w-[760px] [perspective:900px]">
           <div className="hero-reveal hero-badge mb-5">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-lime" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-matrix-amber opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-matrix-amber" />
             </span>
             <span className="mono-label !text-[0.64rem] text-ivory/85">B.Tech CSE @ KMIT · Hyderabad</span>
             <span className="hidden items-center gap-2.5 sm:inline-flex">
               <span className="h-3 w-px bg-ivory/20" aria-hidden="true" />
-              <span className="mono-label !text-[0.64rem] text-cobalt-soft">Open to opportunities</span>
+              <span className="mono-label !text-[0.64rem] text-matrix-blue">Open to opportunities</span>
             </span>
           </div>
 

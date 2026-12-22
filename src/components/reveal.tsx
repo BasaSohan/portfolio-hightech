@@ -69,7 +69,7 @@ export function SectionHeading({
       >
         <span className="sec-index">{index}</span>
         <span
-          className={`h-px w-10 origin-left ${light ? "bg-cobalt-ink/50" : "bg-cobalt-soft/50"}`}
+          className={`h-px w-10 origin-left ${light ? "bg-matrix-green-ink/50" : "bg-matrix-blue/60"}`}
           aria-hidden="true"
         />
         <span className={`mono-label ${light ? "text-ash" : "text-slate"}`}>{eyebrow}</span>

@@ -112,22 +112,46 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     gsap.ticker.lagSmoothing(0);
 
     const onClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey) return;
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const anchor = target?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
       if (!anchor) return;
+      // Let the browser handle the skip link so it can move keyboard focus.
+      if (anchor.hasAttribute("download") || anchor.classList.contains("skip-link")) return;
       const hash = anchor.getAttribute("href");
       if (!hash || hash === "#") return;
-      const el = document.querySelector(hash);
+      let el: Element | null = null;
+      try {
+        el = document.querySelector(hash);
+      } catch {
+        return;
+      }
       if (!el) return;
       event.preventDefault();
       lenis.scrollTo(el as HTMLElement, { offset: -76, duration: 1.25 });
       history.replaceState(null, "", hash);
     };
 
+    // The nav logo asks for a smooth scroll to the top while on the home page.
+    const onScrollTop = (event: Event) => {
+      event.preventDefault();
+      lenis.scrollTo(0, { duration: 1.1 });
+    };
+
     document.addEventListener("click", onClick);
+    window.addEventListener("sb-scroll-top", onScrollTop);
     return () => {
       document.removeEventListener("click", onClick);
+      window.removeEventListener("sb-scroll-top", onScrollTop);
       gsap.ticker.remove(onTick);
       lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();

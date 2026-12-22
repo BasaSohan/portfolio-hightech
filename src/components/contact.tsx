@@ -44,7 +44,7 @@ export function Contact() {
       className="relative overflow-hidden bg-obsidian py-28 md:py-40"
     >
       <div
-        className="contact-aura aurora left-1/2 top-1/2 h-[560px] w-[780px] -translate-x-1/2 -translate-y-1/2 bg-cobalt/25"
+        className="contact-aura aurora left-1/2 top-1/2 h-[560px] w-[780px] -translate-x-1/2 -translate-y-1/2 bg-matrix-green/10"
         aria-hidden="true"
       />
       <div className="bg-grid absolute inset-0 opacity-50" aria-hidden="true" />
@@ -53,11 +53,11 @@ export function Contact() {
         <Reveal>
           <div className="mb-6 flex items-center gap-3">
             <span className="sec-index">07</span>
-            <span className="h-px w-10 origin-left bg-cobalt-soft/50" aria-hidden="true" />
+            <span className="h-px w-10 origin-left bg-matrix-blue/60" aria-hidden="true" />
             <span className="mono-label text-slate">Contact</span>
           </div>
-          <h2 id="contact-title" className="max-w-[16ch] font-serif text-[clamp(2.9rem,7.4vw,6.6rem)] leading-[0.9] tracking-[-0.03em] text-ivory">
-            Let&apos;s build something <span className="italic text-cobalt-soft">that works.</span>
+          <h2 id="contact-title" className="max-w-[16ch] font-display font-bold text-[clamp(2.9rem,7.4vw,6.6rem)] leading-[0.9] tracking-[-0.03em] text-ivory">
+            Let&apos;s build something <span className="text-matrix-blue">that works.</span>
           </h2>
           <p className="mt-7 max-w-xl text-[1rem] leading-[1.75] text-muted">
             I am open to internships and entry-level roles in data analytics, AI/ML and software development. Send a message and I
@@ -69,18 +69,18 @@ export function Contact() {
           <Reveal y={32}>
             <div className="card flex h-full flex-col justify-between p-7 sm:p-9 md:p-10">
               <div>
-                <div className="mb-5 flex items-center gap-2 font-mono text-[0.66rem] tracking-[0.16em] text-cobalt-soft uppercase">
+                <div className="mb-5 flex items-center gap-2 font-mono text-[0.66rem] tracking-[0.16em] text-matrix-blue uppercase">
                   <span className="eyebrow-dot" aria-hidden="true" /> Best way to reach me
                 </div>
                 <a
                   href={`mailto:${profile.email}`}
-                  className="group inline-flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 py-1 font-serif text-[1.7rem] leading-[1.05] tracking-[-0.01em] text-ivory transition-colors hover:text-cobalt-soft sm:text-[2.35rem]"
+                  className="group inline-flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 py-1 font-display text-[1.7rem] font-bold leading-[1.05] tracking-[-0.03em] text-ivory transition-colors hover:text-matrix-green sm:text-[2.35rem]"
                 >
-                  <Mail size={24} className="text-cobalt-soft" />
+                  <Mail size={24} className="text-matrix-blue" />
                   <span className="contact-email">{profile.email}</span>
                   <ArrowUpRight
                     size={22}
-                    className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cobalt-soft"
+                    className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-matrix-green"
                   />
                 </a>
                 <p className="mt-5 max-w-md text-[0.94rem] leading-[1.75] text-muted">
@@ -124,14 +124,14 @@ export function Contact() {
                     </div>
                     <ArrowUpRight
                       size={18}
-                      className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cobalt-soft"
+                      className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-matrix-green"
                     />
                   </a>
                 ))}
               <div className="glass flex items-center gap-3 rounded-[24px] p-6">
                 <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-60" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-lime" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-matrix-amber opacity-60" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-matrix-amber" />
                 </span>
                 <p className="text-[0.9rem] leading-relaxed text-muted">
                   <span className="text-ivory">Open to opportunities</span> — internships and entry-level roles in Hyderabad or

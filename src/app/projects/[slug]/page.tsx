@@ -19,11 +19,11 @@ import {
 } from "lucide-react";
 import { projects } from "@/data/content";
 import { caseStudies, trackLabel } from "@/data/case-studies";
-import { Nav } from "@/components/nav";
-import { Footer } from "@/components/footer";
 import { ProjectVisual } from "@/components/project-visual";
 import { Reveal } from "@/components/reveal";
 import { ArchitectureDiagram } from "@/components/case-study/architecture-diagram";
+import { CountUp } from "@/components/case-study/count-up";
+import { ReadingProgress } from "@/components/case-study/reading-progress";
 import { CaseStudyToc, type TocItem } from "@/components/case-study/toc";
 import { GithubIcon } from "@/components/brand-icons";
 
@@ -61,10 +61,10 @@ function SectionHead({
 }) {
   return (
     <div className="mb-6 flex items-center gap-3">
-      <span className="font-mono text-[0.64rem] tracking-[0.18em] text-cobalt-soft">{index}</span>
+      <span className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-matrix-blue">{index}</span>
       <span className="h-px w-6 bg-ivory/20" aria-hidden="true" />
       {icon}
-      <h2 className="font-serif text-[1.8rem] leading-none tracking-[-0.02em] sm:text-[2.2rem]">{title}</h2>
+      <h2 className="font-display text-[1.8rem] font-bold leading-none tracking-[-0.03em] sm:text-[2.2rem]">{title}</h2>
     </div>
   );
 }
@@ -100,10 +100,10 @@ export default async function ProjectPage({
 
   return (
     <>
-      <Nav />
-      <main className="relative bg-obsidian pt-32">
+      <ReadingProgress />
+      <main id="main-content" tabIndex={-1} className="relative bg-obsidian pt-32">
         <div className="bg-grid absolute inset-x-0 top-0 h-[620px] opacity-60" aria-hidden="true" />
-        <div className="aurora right-[-15%] top-[6%] h-[440px] w-[440px] bg-cobalt/20" aria-hidden="true" />
+        <div className="aurora right-[-15%] top-[6%] h-[440px] w-[440px] bg-matrix-green/10" aria-hidden="true" />
 
         <div className="container-x relative">
           <Reveal>
@@ -117,25 +117,29 @@ export default async function ProjectPage({
             <Reveal>
               <div className="mb-5 flex flex-wrap items-center gap-3">
                 <span
-                  className="rounded-full border px-3 py-1 font-mono text-[0.66rem] uppercase tracking-[0.12em]"
+                  className="rounded-full border px-3 py-1 font-mono text-[0.66rem] uppercase tracking-[0.14em]"
                   style={{ borderColor: `${project.accent}55`, color: project.accent, background: `${project.accent}12` }}
                 >
                   {project.category}
                 </span>
-                <span className="rounded-full border border-ivory/10 bg-ivory/[0.03] px-3 py-1 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-muted">
+                <span className="rounded-full border border-ivory/10 bg-ivory/[0.03] px-3 py-1 font-mono text-[0.66rem] uppercase tracking-[0.14em] text-muted">
                   {trackLabel[track]}
                 </span>
-                <span className="font-mono text-[0.7rem] text-dim">{project.year}</span>
+                <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-dim">{project.year}</span>
               </div>
 
               <h1
                 id="cs-title"
-                className="max-w-5xl font-serif text-[2.6rem] leading-[0.94] tracking-[-0.025em] sm:text-[3.7rem] lg:text-[4.8rem]"
+                className="max-w-5xl font-display text-[2.6rem] font-bold leading-[0.94] tracking-[-0.03em] sm:text-[3.7rem] lg:text-[4.8rem]"
               >
                 {project.title}
               </h1>
               <p className="mt-4 max-w-2xl text-[1.05rem] leading-relaxed text-muted">{project.subtitle}</p>
               <p className="mt-4 max-w-2xl text-[1rem] leading-relaxed text-ivory/85">{project.summary}</p>
+              <p className="mt-4 flex max-w-2xl flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.98rem] leading-relaxed text-ivory">
+                <span className="font-mono text-[0.66rem] uppercase tracking-[0.14em] text-matrix-amber">Impact</span>
+                <span>{project.impact}</span>
+              </p>
 
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href={project.github} target="_blank" rel="noreferrer" className="btn btn-primary btn-sheen">
@@ -147,25 +151,29 @@ export default async function ProjectPage({
               </div>
             </Reveal>
 
-            {/* cinematic cover */}
-            <Reveal delay={0.12}>
-              <div className="relative mt-10 h-[260px] overflow-hidden rounded-[30px] border border-ivory/10 sm:h-[340px] lg:h-[430px]">
-                <ProjectVisual project={project} />
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,13,16,0.92)_100%)]" aria-hidden="true" />
-                <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
-                  <div className="glass grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl px-4 py-4 sm:grid-cols-4 sm:px-6">
-                    {project.results.map((r) => (
-                      <div key={r.label}>
-                        <div className="font-display text-[1.35rem] font-medium leading-none tracking-tight sm:text-[1.65rem]" style={{ color: project.accent }}>
-                          {r.value}
-                        </div>
-                        <div className="mt-1.5 text-[0.72rem] leading-tight text-muted">{r.label}</div>
-                      </div>
-                    ))}
-                  </div>
+            {/* cinematic cover: the card cover morphs into this frame */}
+            <div
+              data-shared-cover
+              className="relative mt-10 h-[260px] overflow-hidden rounded-[30px] border border-ivory/10 sm:h-[340px] lg:h-[430px]"
+              style={{ viewTransitionName: "project-cover" }}
+            >
+              <ProjectVisual project={project} />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,13,16,0.92)_100%)]" aria-hidden="true" />
+              <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
+                <div className="glass grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl px-4 py-4 sm:grid-cols-4 sm:px-6">
+                  {project.results.map((r) => (
+                    <div key={r.label}>
+                      <CountUp
+                        value={r.value}
+                        className="font-display text-[1.35rem] font-bold leading-none tracking-[-0.03em] sm:text-[1.65rem]"
+                        style={{ color: project.accent }}
+                      />
+                      <div className="mt-1.5 text-[0.72rem] leading-tight text-muted">{r.label}</div>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </Reveal>
+            </div>
           </header>
 
           {/* ---------- Body ---------- */}
@@ -195,14 +203,14 @@ export default async function ProjectPage({
 
               {/* 02 Problem */}
               <section id="problem" className="scroll-mt-28">
-                <SectionHead index="02" title="Problem statement" icon={<Circle size={15} className="text-cobalt-soft" />} />
+                <SectionHead index="02" title="Problem statement" icon={<Circle size={15} className="text-matrix-blue" />} />
                 <p className="max-w-3xl text-[1rem] leading-relaxed text-muted">{project.problem}</p>
               </section>
 
               {/* 03 Objectives */}
               {cs && (
                 <section id="objectives" className="scroll-mt-28">
-                  <SectionHead index="03" title="Project objectives" icon={<Target size={17} className="text-cobalt-soft" />} />
+                  <SectionHead index="03" title="Project objectives" icon={<Target size={17} className="text-matrix-blue" />} />
                   <ul className="grid gap-3 sm:grid-cols-2">
                     {cs.objectives.map((o, i) => (
                       <li key={o} className="flex gap-3 rounded-xl border border-ivory/[0.08] bg-graphite/50 px-4 py-4">
@@ -216,13 +224,13 @@ export default async function ProjectPage({
 
               {/* 04 Role */}
               <section id="role" className="scroll-mt-28">
-                <SectionHead index="04" title="My role & contributions" icon={<ListChecks size={17} className="text-cobalt-soft" />} />
+                <SectionHead index="04" title="My role & contributions" icon={<ListChecks size={17} className="text-matrix-blue" />} />
                 <p className="mb-5 max-w-3xl text-[0.98rem] leading-relaxed text-muted">{project.contribution}</p>
                 {cs && (
                   <ul className="space-y-3">
                     {cs.contributions.map((c) => (
                       <li key={c} className="flex gap-3">
-                        <CheckCircle2 size={16} className="mt-1 shrink-0 text-cobalt-soft" />
+                        <CheckCircle2 size={16} className="mt-1 shrink-0 text-matrix-blue" />
                         <span className="text-[0.94rem] leading-relaxed text-ivory/85">{c}</span>
                       </li>
                     ))}
@@ -233,7 +241,7 @@ export default async function ProjectPage({
               {/* 05 Architecture */}
               {cs && (
                 <section id="architecture" className="scroll-mt-28">
-                  <SectionHead index="05" title="Technical architecture" icon={<Layers size={17} className="text-cobalt-soft" />} />
+                  <SectionHead index="05" title="Technical architecture" icon={<Layers size={17} className="text-matrix-blue" />} />
                   <p className="mb-6 max-w-3xl text-[0.98rem] leading-relaxed text-muted">{cs.architectureSummary}</p>
                   <Reveal>
                     <ArchitectureDiagram layers={cs.architecture} accent={project.accent} />
@@ -246,7 +254,7 @@ export default async function ProjectPage({
 
               {/* 06 Stack */}
               <section id="stack" className="scroll-mt-28">
-                <SectionHead index="06" title="Technology stack" icon={<Wrench size={16} className="text-cobalt-soft" />} />
+                <SectionHead index="06" title="Technology stack" icon={<Wrench size={16} className="text-matrix-blue" />} />
                 {cs ? (
                   <div className="grid gap-4 sm:grid-cols-2">
                     {cs.stackGroups.map((g, i) => (
@@ -279,7 +287,7 @@ export default async function ProjectPage({
               {/* 07 Workflow */}
               {cs && (
                 <section id="workflow" className="scroll-mt-28">
-                  <SectionHead index="07" title="Implementation workflow" icon={<Workflow size={17} className="text-cobalt-soft" />} />
+                  <SectionHead index="07" title="Implementation workflow" icon={<Workflow size={17} className="text-matrix-blue" />} />
                   <ol className="relative ml-3 space-y-7 border-l border-ivory/10 pl-8">
                     {cs.workflow.map((step, i) => (
                       <li key={step.title} className="relative">
@@ -302,7 +310,7 @@ export default async function ProjectPage({
 
               {/* 08 Features */}
               <section id="features" className="scroll-mt-28">
-                <SectionHead index="08" title="Important features" icon={<CheckCircle2 size={17} className="text-cobalt-soft" />} />
+                <SectionHead index="08" title="Important features" icon={<CheckCircle2 size={17} className="text-matrix-blue" />} />
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {project.features.map((f) => (
                     <li key={f} className="flex gap-2.5 rounded-xl border border-ivory/[0.08] bg-graphite/50 px-4 py-3.5">
@@ -316,19 +324,19 @@ export default async function ProjectPage({
               {/* 09 Challenges */}
               {cs && (
                 <section id="challenges" className="scroll-mt-28">
-                  <SectionHead index="09" title="Engineering challenges & solutions" icon={<TriangleAlert size={16} className="text-cobalt-soft" />} />
+                  <SectionHead index="09" title="Engineering challenges & solutions" icon={<TriangleAlert size={16} className="text-matrix-blue" />} />
                   <div className="space-y-4">
                     {cs.challenges.map((c, i) => (
                       <Reveal key={i} delay={0.03}>
                         <div className="card grid overflow-hidden md:grid-cols-2">
                           <div className="border-b border-ivory/[0.08] p-5 md:border-b-0 md:border-r">
-                            <div className="mono-label mb-2 flex items-center gap-2 text-cobalt-soft">
+                            <div className="mono-label mb-2 flex items-center gap-2 text-matrix-blue">
                               <TriangleAlert size={13} /> Challenge
                             </div>
                             <p className="text-[0.92rem] leading-relaxed text-muted">{c.challenge}</p>
                           </div>
-                          <div className="bg-cobalt/[0.06] p-5">
-                            <div className="mono-label mb-2 flex items-center gap-2 text-cobalt-soft">
+                          <div className="bg-matrix-blue/[0.14] p-5">
+                            <div className="mono-label mb-2 flex items-center gap-2 text-matrix-blue">
                               <Lightbulb size={13} /> Solution
                             </div>
                             <p className="text-[0.92rem] leading-relaxed text-ivory/85">{c.solution}</p>
@@ -347,9 +355,11 @@ export default async function ProjectPage({
                   {project.results.map((r) => (
                     <Reveal key={r.label}>
                       <div className="glass h-full rounded-2xl px-4 py-4">
-                        <div className="font-display text-[1.4rem] font-semibold tracking-tight" style={{ color: project.accent }}>
-                          {r.value}
-                        </div>
+                        <CountUp
+                          value={r.value}
+                          className="font-display text-[1.4rem] font-bold tracking-[-0.03em]"
+                          style={{ color: project.accent }}
+                        />
                         <div className="mt-1 text-[0.74rem] leading-tight text-muted">{r.label}</div>
                       </div>
                     </Reveal>
@@ -364,7 +374,7 @@ export default async function ProjectPage({
               {/* 11 Gallery */}
               {cs && cs.gallery.length > 0 && (
                 <section id="gallery" className="scroll-mt-28">
-                  <SectionHead index="11" title="Evaluation gallery" icon={<Images size={16} className="text-cobalt-soft" />} />
+                  <SectionHead index="11" title="Evaluation gallery" icon={<Images size={16} className="text-matrix-blue" />} />
                   <div className="grid gap-5 sm:grid-cols-2">
                     {cs.gallery.map((g, i) => (
                       <Reveal key={g.src} delay={(i % 2) * 0.05}>
@@ -408,7 +418,7 @@ export default async function ProjectPage({
                         <div className="mt-0.5 text-[0.95rem] font-medium text-ink">GitHub repository</div>
                       </div>
                     </div>
-                    <ArrowUpRight size={18} className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cobalt-soft" />
+                    <ArrowUpRight size={18} className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-matrix-green" />
                   </a>
 
                   {cs?.demo ? (
@@ -417,7 +427,7 @@ export default async function ProjectPage({
                         <div className="mono-label text-dim">Live demo</div>
                         <div className="mt-0.5 text-[0.95rem] font-medium text-ink">Open the app</div>
                       </div>
-                      <ArrowUpRight size={18} className="text-dim transition-colors group-hover:text-cobalt-soft" />
+                      <ArrowUpRight size={18} className="text-dim transition-colors group-hover:text-matrix-green" />
                     </a>
                   ) : (
                     <div className="flex flex-col justify-center rounded-2xl border border-ivory/[0.08] bg-graphite/50 p-6">
@@ -432,14 +442,14 @@ export default async function ProjectPage({
                 <Reveal>
                   <Link
                     href={`/projects/${next.slug}`}
-                    className="group mt-8 flex flex-col justify-between gap-4 rounded-3xl border border-ivory/[0.08] bg-graphite/50 p-7 transition-all duration-300 hover:border-cobalt-soft/40 hover:bg-graphite/70 sm:flex-row sm:items-center"
+                    className="group mt-8 flex flex-col justify-between gap-4 rounded-3xl border border-ivory/[0.08] bg-graphite/50 p-7 transition-all duration-300 hover:border-matrix-blue/60 hover:bg-graphite/70 sm:flex-row sm:items-center"
                   >
                     <div>
-                      <div className="mono-label mb-2 text-cobalt-soft">Next case study</div>
+                      <div className="mono-label mb-2 text-matrix-blue">Next case study</div>
                       <div className="font-display text-[1.3rem] font-semibold tracking-tight group-hover:text-white">{next.title}</div>
                       <div className="mt-1 font-mono text-[0.7rem] text-dim">{next.category}</div>
                     </div>
-                    <span className="inline-flex items-center gap-2 font-mono text-[0.74rem] text-muted transition-colors group-hover:text-cobalt-soft">
+                    <span className="inline-flex items-center gap-2 font-mono text-[0.74rem] text-muted transition-colors group-hover:text-matrix-green">
                       Open <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
                     </span>
                   </Link>
@@ -449,7 +459,6 @@ export default async function ProjectPage({
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

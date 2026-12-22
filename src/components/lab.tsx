@@ -4,6 +4,57 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/reveal";
 
+const workingOn = [
+  "Real-time analytics dashboard",
+  "LLM-powered code assistant",
+  "Kubernetes cluster visualizer",
+];
+
+/** Short "Currently Building" list, kept next to the lab section. */
+export function WorkingOn() {
+  return (
+    <section
+      id="working-on"
+      aria-labelledby="working-on-title"
+      className="relative overflow-x-clip border-t border-ivory/[0.07] bg-graphite py-24 md:py-32"
+    >
+      <div className="container-x">
+        <Reveal>
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-5">
+              <div className="mono-label mb-4 flex items-center gap-2 !text-matrix-blue">
+                <span className="eyebrow-dot" aria-hidden="true" /> Currently
+              </div>
+              <h2
+                id="working-on-title"
+                className="font-display font-bold text-[2.4rem] leading-[0.98] tracking-[-0.03em] sm:text-[3rem]"
+              >
+                Currently building.
+              </h2>
+            </div>
+            <ul className="lg:col-span-7">
+              {workingOn.map((item, i) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-5 border-t border-ivory/[0.08] py-5 last:border-b"
+                >
+                  <span className="font-mono text-[0.64rem] tracking-[0.16em] text-dim">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-display text-[1.1rem] font-medium tracking-tight text-ivory sm:text-[1.3rem]">
+                    {item}
+                  </span>
+                  <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-matrix-amber" aria-hidden="true" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
 interface Pt {
   x: number;
   y: number;
@@ -45,6 +96,7 @@ export function Lab() {
   const [iter, setIter] = useState(0);
   const [lr, setLr] = useState(0.2);
   const [running, setRunning] = useState(false);
+  const [diverged, setDiverged] = useState(false);
 
   const state = useRef({ m: 0, b: 0, iter: 0 });
   const lrRef = useRef(lr);
@@ -85,11 +137,17 @@ export function Lab() {
         s.iter += 1;
       }
       const l = lossOf(s.m, s.b);
+      setIter(s.iter);
+      // The learning rate was too high: stop and keep the last finite values.
+      if (!Number.isFinite(s.m) || !Number.isFinite(s.b) || !Number.isFinite(l)) {
+        setDiverged(true);
+        setRunning(false);
+        return;
+      }
       setM(s.m);
       setB(s.b);
-      setIter(s.iter);
       setLoss(l);
-      if (s.iter >= 500 || l < 0.0005 || !Number.isFinite(s.m)) {
+      if (s.iter >= 500 || l < 0.0005) {
         setRunning(false);
         return;
       }
@@ -99,13 +157,34 @@ export function Lab() {
     return () => cancelAnimationFrame(frame);
   }, [running, data]);
 
+  // Training is finished when it hits the iteration cap or converges.
+  const done = iter >= 500 || (loss !== null && loss < 0.0005);
+
   const reset = () => {
     state.current = { m: 0, b: 0, iter: 0 };
     setRunning(false);
+    setDiverged(false);
     setM(0);
     setB(0);
     setIter(0);
     setLoss(lossOf(0, 0));
+  };
+
+  const toggleTraining = () => {
+    if (running) {
+      setRunning(false);
+      return;
+    }
+    // "Train again" after convergence, the cap or divergence starts from zero.
+    if (done || diverged) {
+      state.current = { m: 0, b: 0, iter: 0 };
+      setM(0);
+      setB(0);
+      setIter(0);
+      setLoss(lossOf(0, 0));
+      setDiverged(false);
+    }
+    setRunning(true);
   };
 
   const x1 = 0;
@@ -145,14 +224,14 @@ export function Lab() {
               >
                 <defs>
                   <linearGradient id="lab-line" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#4169ff" />
-                    <stop offset="100%" stopColor="#c7f36b" />
+                    <stop offset="0%" stopColor="#00ff41" />
+                    <stop offset="100%" stopColor="#ffaa00" />
                   </linearGradient>
                 </defs>
                 {[0, 1, 2, 3, 4].map((g) => (
                   <g key={g}>
                     <line x1={PAD} x2={W - PAD} y1={sy(g)} y2={sy(g)} stroke="#f2f0e8" strokeOpacity="0.07" />
-                    <text x={6} y={sy(g) + 3} fontSize="8" fill="#6e7480" fontFamily="monospace">
+                    <text x={6} y={sy(g) + 3} fontSize="8" fill="#6e7480" fontFamily="var(--font-mono)">
                       {g}
                     </text>
                   </g>
@@ -167,11 +246,11 @@ export function Lab() {
                         y1={sy(p.y)}
                         x2={sx(p.x)}
                         y2={sy(pred)}
-                        stroke="#4169ff"
+                        stroke="#00ff41"
                         strokeOpacity={Math.min(0.55, err * 0.4)}
                         strokeWidth="1"
                       />
-                      <circle cx={sx(p.x)} cy={sy(p.y)} r="3.4" fill="#c7f36b" fillOpacity="0.6" />
+                      <circle cx={sx(p.x)} cy={sy(p.y)} r="3.4" fill="#ffaa00" fillOpacity="0.6" />
                     </g>
                   );
                 })}
@@ -187,9 +266,9 @@ export function Lab() {
               </svg>
 
               <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-ivory/[0.08] pt-5">
-                <button type="button" className="btn btn-primary btn-sheen min-h-11 !px-5 !py-2.5 text-xs" onClick={() => setRunning((r) => !r)}>
+                <button type="button" className="btn btn-primary btn-sheen min-h-11 !px-5 !py-2.5 text-xs" onClick={toggleTraining}>
                   {running ? <Pause size={14} /> : <Play size={14} />}
-                  {running ? "Pause" : iter === 0 ? "Train" : iter >= 500 ? "Train again" : "Resume"}
+                  {running ? "Pause" : diverged || done ? (iter === 0 ? "Train" : "Train again") : iter === 0 ? "Train" : "Resume"}
                 </button>
                 <button type="button" className="btn btn-ghost min-h-11 !px-4 !py-2.5 text-xs" onClick={reset}>
                   <RotateCcw size={13} /> Reset
@@ -206,7 +285,7 @@ export function Lab() {
                     className="lab-slider w-28"
                     aria-label="Learning rate"
                   />
-                  <span className="w-9 font-mono text-[0.72rem] text-lime">{lr.toFixed(2)}</span>
+                  <span className="w-9 font-mono text-[0.72rem] text-matrix-amber">{lr.toFixed(2)}</span>
                 </label>
               </div>
             </div>
@@ -214,31 +293,37 @@ export function Lab() {
             <div className="grid grid-cols-2 gap-4 content-start">
               <div className="card-light p-5">
                 <div className="mono-label !text-[0.6rem] text-ash">Mean squared error</div>
-                <div className="mt-2.5 font-display text-[1.7rem] font-medium leading-none tracking-tight text-cobalt-ink">
-                  {loss === null ? "—" : loss < 10 ? loss.toFixed(4) : loss.toFixed(1)}
+                <div className="mt-2.5 font-display text-[1.7rem] font-bold leading-none tracking-[-0.03em] text-matrix-green-ink">
+                  {diverged || (loss !== null && !Number.isFinite(loss))
+                    ? "Diverged"
+                    : loss === null
+                      ? "—"
+                      : loss < 10
+                        ? loss.toFixed(4)
+                        : loss.toFixed(1)}
                 </div>
               </div>
               <div className="card-light p-5">
                 <div className="mono-label !text-[0.6rem] text-ash">Iterations</div>
-                <div className="mt-2.5 font-display text-[1.7rem] font-medium leading-none tracking-tight text-carbon">
+                <div className="mt-2.5 font-display text-[1.7rem] font-bold leading-none tracking-[-0.03em] text-carbon">
                   {iter}
                 </div>
               </div>
               <div className="card-light p-5">
                 <div className="mono-label !text-[0.6rem] text-ash">Slope (w)</div>
-                <div className="mt-2.5 font-display text-[1.7rem] font-medium leading-none tracking-tight text-cobalt-ink">
+                <div className="mt-2.5 font-display text-[1.7rem] font-bold leading-none tracking-[-0.03em] text-matrix-green-ink">
                   {m.toFixed(3)}
                 </div>
               </div>
               <div className="card-light p-5">
                 <div className="mono-label !text-[0.6rem] text-ash">Intercept (b)</div>
-                <div className="mt-2.5 font-display text-[1.7rem] font-medium leading-none tracking-tight text-cobalt-ink">
+                <div className="mt-2.5 font-display text-[1.7rem] font-bold leading-none tracking-[-0.03em] text-matrix-green-ink">
                   {b.toFixed(3)}
                 </div>
               </div>
               <div className="card-light col-span-2 p-5">
                 <p className="text-[0.88rem] leading-[1.75] text-ash">
-                  The dataset is generated from <span className="font-mono text-[0.82rem] text-cobalt-ink">y = 3.05x + 0.72</span> plus
+                  The dataset is generated from <span className="font-mono text-[0.82rem] text-matrix-green-ink">y = 3.05x + 0.72</span> plus
                   noise. Each frame runs batch gradient descent on all 58 points. A very high learning rate can make the loss diverge,
                   so try the slider.
                 </p>

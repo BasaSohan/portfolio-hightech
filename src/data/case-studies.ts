@@ -480,7 +480,7 @@ export const caseStudies: Record<string, CaseStudy> = {
       },
       {
         challenge: "A from-scratch Levenshtein corrector is limited on real typos.",
-        solution: "Benchmark it honestly against pyspellchecker on held-out cases (83.3% library accuracy vs 37.5% custom) and keep both paths.",
+        solution: "Compare it against pyspellchecker on held-out cases (83.3% library accuracy vs 37.5% custom) and keep both paths.",
       },
       {
         challenge: "Measuring next-word quality needs a clean, repeatable protocol.",

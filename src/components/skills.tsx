@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { MousePointer2 } from "lucide-react";
 import { skillCategories } from "@/data/skills";
 import { EASE_OUT, isLowPowerDevice } from "@/lib/motion";
+import { useFocusMode } from "@/lib/focus-mode";
 import { Reveal, SectionHeading } from "@/components/reveal";
 import { SceneBoundary, supportsWebGL } from "@/components/three/scene-boundary";
 import type { SkillHover } from "@/components/three/skills-scene";
@@ -24,6 +25,7 @@ export function Skills() {
   const [sceneMounted, setSceneMounted] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [stageActive, setStageActive] = useState(true);
+  const [focusMode] = useFocusMode();
   const stageRef = useRef<HTMLDivElement>(null);
 
   const totalSkills = useMemo(
@@ -85,26 +87,37 @@ export function Skills() {
     return () => io.disconnect();
   }, []);
 
-  // Mount after idle so the rest of the page paints first.
+  // Mount after idle so the rest of the page paints first. Focus mode keeps
+  // the readable 2D card list instead of a frozen canvas.
   useEffect(() => {
-    if (!can3d || !inView) {
+    if (!can3d || !inView || focusMode) {
       setSceneMounted(false);
       setSceneReady(false);
       return;
     }
+    let cancelled = false;
+    const start = () => {
+      if (!cancelled) setSceneMounted(true);
+    };
     const w = window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
     };
+    let idleId = 0;
     let timeoutId = 0;
     if (w.requestIdleCallback) {
-      w.requestIdleCallback(() => setSceneMounted(true), { timeout: 1200 });
+      idleId = w.requestIdleCallback(start, { timeout: 1200 });
     } else {
-      timeoutId = window.setTimeout(() => setSceneMounted(true), 350);
+      timeoutId = window.setTimeout(start, 350);
     }
     return () => {
+      cancelled = true;
+      if (idleId && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
       if (timeoutId) window.clearTimeout(timeoutId);
     };
-  }, [can3d, inView]);
+  }, [can3d, inView, focusMode]);
+
+  const show3d = can3d && sceneMounted && sceneReady && !focusMode;
 
   return (
     <section
@@ -112,7 +125,7 @@ export function Skills() {
       aria-labelledby="skills-title"
       className="relative overflow-hidden bg-obsidian py-28 md:py-40"
     >
-      <div className="aurora left-[-14%] top-1/4 h-[440px] w-[440px] bg-cobalt/15" aria-hidden="true" />
+      <div className="aurora left-[-14%] top-1/4 h-[440px] w-[440px] bg-matrix-green/10" aria-hidden="true" />
       <div className="container-x relative">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <Reveal>
@@ -168,15 +181,15 @@ export function Skills() {
             <div
               className="skills-stage"
               ref={stageRef}
-              data-3d={can3d && sceneMounted && sceneReady}
+              data-3d={show3d}
             >
               <div
-                className="absolute inset-0 bg-[radial-gradient(ellipse_58%_58%_at_50%_46%,rgba(65,105,255,0.12),transparent_70%)]"
+                className="absolute inset-0 bg-[radial-gradient(ellipse_58%_58%_at_50%_46%,rgba(0,85,255,0.16),transparent_70%)]"
                 aria-hidden="true"
               />
               <div className="bg-grid absolute inset-0 opacity-40" aria-hidden="true" />
 
-              {sceneMounted && can3d && (
+              {sceneMounted && can3d && !focusMode && (
                 <div className="skills-stage-canvas" aria-hidden="true">
                   <SceneBoundary
                     onError={() => {
@@ -190,13 +203,13 @@ export function Skills() {
                       onSelect={select}
                       onHoverSkill={handleHover}
                       onReady={handleReady}
-                      active={stageActive}
+                      active={stageActive && !focusMode}
                     />
                   </SceneBoundary>
                 </div>
               )}
 
-              {(!can3d || !sceneReady) && (
+              {(!can3d || !sceneReady || focusMode) && (
                 <div className="skills-2d-grid relative" role="group" aria-label="Skill clusters">
                   {skillCategories.map((cat, i) => {
                     const isActive = cat.id === active.id;
@@ -254,7 +267,7 @@ export function Skills() {
                 )}
               </div>
 
-              {sceneMounted && can3d && sceneReady && (
+              {show3d && (
                 <span className="skills-stage-hint mono-label !text-[0.6rem] text-dim" aria-hidden="true">
                   {active.name} cluster expanded
                 </span>
@@ -280,7 +293,7 @@ export function Skills() {
                   aria-hidden="true"
                 />
 
-                <h3 className="font-serif text-[2.05rem] leading-[0.98] tracking-[-0.02em] text-ivory">
+                <h3 className="font-display font-bold text-[2.05rem] leading-[0.98] tracking-[-0.03em] text-ivory">
                   {active.name}
                 </h3>
                 <p className="mt-2.5 font-mono text-[0.64rem] leading-relaxed tracking-wide text-slate">

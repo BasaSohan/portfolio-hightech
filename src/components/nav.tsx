@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { Download, Menu, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { BookOpen, Download, Menu, X } from "lucide-react";
 import { profile } from "@/data/content";
+import { useFocusMode } from "@/lib/focus-mode";
 
 const links = [
   { id: "about", label: "About" },
@@ -22,27 +23,40 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("top");
   const [open, setOpen] = useState(false);
+  const [focusMode, setFocusMode] = useFocusMode();
 
-  // Scroll progress runs on a motion value: no React re-render per frame.
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 40,
-    restDelta: 0.001,
-  });
+  // Progress bar: written straight to the DOM, so React never renders per frame.
+  const progressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const bar = progressRef.current;
     let last = window.scrollY > 32;
+    let frame = 0;
     const onScroll = () => {
       const next = window.scrollY > 32;
       if (next !== last) {
         last = next;
         setScrolled(next);
       }
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const span = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const p = Math.min(1, Math.max(0, window.scrollY / span));
+        if (bar) {
+          bar.style.transform = `scaleX(${p.toFixed(4)})`;
+          bar.classList.toggle("visible", p > 0.1);
+        }
+      });
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -76,6 +90,18 @@ export function Nav() {
     setOpen(false);
   }, [pathname]);
 
+  // Close the mobile sheet when the viewport grows to desktop, so the
+  // scroll lock never stays on for the desktop layout.
+  useEffect(() => {
+    if (!open) return;
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [open]);
+
   // Close the mobile sheet with Escape.
   useEffect(() => {
     if (!open) return;
@@ -88,6 +114,14 @@ export function Nav() {
 
   const hrefFor = (id: string) => (isHome ? `#${id}` : `/#${id}`);
 
+  // On the home page the logo scrolls back to the top instead of re-navigating.
+  const onLogoClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (!isHome || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const unhandled = window.dispatchEvent(new CustomEvent("sb-scroll-top", { cancelable: true }));
+    if (unhandled) window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  };
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 pt-3 sm:pt-4">
       <div className="container-x">
@@ -95,10 +129,10 @@ export function Nav() {
           className={`nav-pill ${scrolled || !isHome || open ? "is-scrolled" : ""}`}
           aria-label="Main navigation"
         >
-          <Link href="/" className="group -my-1 flex shrink-0 items-center gap-2.5 py-1 pr-1" aria-label="Sohan Basa — home">
-            <span className="relative grid h-9 w-9 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.05] font-serif text-[1.05rem] italic leading-none text-ivory transition-colors group-hover:border-cobalt-soft/60">
+          <Link href="/" onClick={onLogoClick} className="group -my-1 flex shrink-0 items-center gap-2.5 py-1 pr-1" aria-label="Sohan Basa — home">
+            <span className="relative grid h-9 w-9 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.05] font-display text-[1.05rem] font-bold leading-none text-ivory transition-colors group-hover:border-matrix-green/70">
               SB
-              <span className="absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-lime shadow-[0_0_10px_#c7f36b]" />
+              <span className="absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-matrix-amber shadow-[0_0_10px_#ffaa00]" />
             </span>
             <span className="hidden font-display text-[0.92rem] font-medium tracking-tight text-ivory sm:inline">
               Sohan Basa
@@ -132,15 +166,25 @@ export function Nav() {
 
           <div className="flex items-center gap-2">
             <span className="hidden sm:block">
-              <Link href="/#contact" className="nav-talk">
+              <a href={hrefFor("contact")} className="nav-talk">
                 Let&apos;s talk
-              </Link>
+              </a>
             </span>
             <span className="hidden lg:block">
               <a href={profile.resume} download className="nav-resume">
                 <Download size={14} /> Resume
               </a>
             </span>
+            <button
+              type="button"
+              className="nav-icon-btn"
+              aria-pressed={focusMode}
+              aria-label={focusMode ? "Exit focus mode" : "Focus mode: hide motion and effects"}
+              title={focusMode ? "Exit focus mode" : "Focus mode: hide motion and effects"}
+              onClick={() => setFocusMode(!focusMode)}
+            >
+              <BookOpen size={16} />
+            </button>
             <span className="md:hidden">
               <button
                 type="button"
@@ -155,11 +199,7 @@ export function Nav() {
             </span>
           </div>
 
-          <motion.div
-            className="nav-progress"
-            style={{ scaleX: reduced ? scrollYProgress : smoothProgress }}
-            aria-hidden="true"
-          />
+          <div ref={progressRef} className="nav-progress" aria-hidden="true" />
         </nav>
 
         {/* mobile menu */}
@@ -177,7 +217,7 @@ export function Nav() {
                 <a
                   href={hrefFor(l.id)}
                   onClick={() => setOpen(false)}
-                  className={`flex items-center justify-between py-4 font-serif text-[1.7rem] leading-none text-ivory transition-all duration-500 ${
+                  className={`flex items-center justify-between py-4 font-display text-[1.7rem] font-bold leading-none tracking-[-0.03em] text-ivory transition-all duration-500 ${
                     open ? "translate-x-0 opacity-100" : "-translate-x-3 opacity-0"
                   }`}
                   style={{ transitionDelay: open ? `${80 + i * 45}ms` : "0ms" }}
@@ -189,9 +229,9 @@ export function Nav() {
             ))}
           </ul>
           <div className="flex flex-wrap gap-2 border-t border-ivory/[0.07] px-5 py-4">
-            <Link href="/#contact" onClick={() => setOpen(false)} className="btn btn-primary btn-sheen !py-2.5 text-xs">
+            <a href={hrefFor("contact")} onClick={() => setOpen(false)} className="btn btn-primary btn-sheen !py-2.5 text-xs">
               Let&apos;s talk
-            </Link>
+            </a>
             <a href={profile.resume} download className="btn btn-ghost !py-2.5 text-xs">
               <Download size={14} /> Resume
             </a>

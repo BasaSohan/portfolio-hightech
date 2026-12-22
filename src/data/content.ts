@@ -15,7 +15,7 @@ export const profile = {
     "B.Tech CSE student building with data analytics, AI/ML and software development.",
   roles: ["Data Analytics", "AI / Machine Learning", "Software Development"],
   intro:
-    "Third-year B.Tech Computer Science student at KMIT. I turn messy data into clear decisions, train models that show their evaluation, and ship full-stack software with Java, Spring Boot and React.",
+    "I build things that last. My work bridges data and decisions — from cleaning messy datasets to shipping full-stack applications. Every project starts with a question, not a framework.",
   stats: [
     { value: "33", label: "Public repositories" },
     { value: "18", label: "Certifications" },
@@ -27,7 +27,7 @@ export const profile = {
 export const aboutParagraphs = [
   "I am a third-year B.Tech Computer Science Engineering student at Keshav Memorial Institute of Technology, Hyderabad. I learn by building: cleaning real datasets, training and measuring models, designing REST APIs and shipping interfaces that people can use.",
   "My work sits across three areas. In data analytics I run exploratory analysis, build cleaning pipelines and turn results into dashboards and recommendations. In AI and machine learning I work on deep learning, computer vision, NLP and highly imbalanced classification. In software development I build with Java, Spring Boot, React and Node.",
-  "Every project starts from a real question. I document each decision, keep the evaluation honest, and publish the code together with the evidence, so anyone can check the result.",
+  "Every project starts from a real question. I document each decision, score models on held-out data, and publish the code with the results so anyone can check them.",
 ];
 
 export const quickFacts = [
@@ -48,13 +48,13 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Languages",
     tagline: "Core programming and query languages",
-    color: "#4169FF",
+    color: "#00FF41",
     skills: ["Python", "Java", "SQL", "C", "JavaScript", "TypeScript", "Shell", "HTML", "CSS"],
   },
   {
     name: "Data Analytics",
     tagline: "From raw data to decisions",
-    color: "#FBBF24",
+    color: "#FFAA00",
     skills: [
       "Pandas",
       "NumPy",
@@ -70,7 +70,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "AI & Machine Learning",
     tagline: "Models, training and evaluation",
-    color: "#A855F7",
+    color: "#2F9BFF",
     skills: [
       "scikit-learn",
       "imbalanced-learn",
@@ -85,7 +85,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Backend & Databases",
     tagline: "APIs, services and data stores",
-    color: "#60A5FA",
+    color: "#0055FF",
     skills: [
       "Spring Boot",
       "Spring Security",
@@ -104,7 +104,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Frontend",
     tagline: "Interfaces and interactive visuals",
-    color: "#C7F36B",
+    color: "#00D1A0",
     skills: [
       "React",
       "Next.js",
@@ -117,7 +117,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Cloud & DevOps",
     tagline: "Build, ship and run",
-    color: "#F472B6",
+    color: "#66CCFF",
     skills: [
       "Docker",
       "Kubernetes (EKS)",
@@ -271,6 +271,8 @@ export interface Project {
   year: string;
   featured?: boolean;
   summary: string;
+  /** One-line outcome, built only from the measured results above. */
+  impact: string;
   problem: string;
   contribution: string;
   approach: string[];
@@ -293,6 +295,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "A spatiotemporal deep learning model that reads behavioural video and flags early indicators of Autism Spectrum Disorder.",
+    impact:
+      "Flags early ASD indicators from short video with 96.00% validation accuracy and 0.9953 AUC-ROC.",
     problem:
       "Early ASD screening depends on long waiting lists and subjective observation. Clinicians need an objective, quantitative signal that can be extracted from short behavioural video clips.",
     contribution:
@@ -319,7 +323,7 @@ export const projects: Project[] = [
     stack: ["Python", "MobileNetV3-Small", "Bi-LSTM", "Self-Attention"],
     github: "https://github.com/BasaSohan/-MAVEN-Motion-Aware-Visual-Evaluation-Network",
     visual: "pulse",
-    accent: "#8EA2FF",
+    accent: "#00FF41",
   },
   {
     slug: "fraud-detection",
@@ -330,6 +334,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "An imbalanced-classification pipeline that separates 492 fraudulent card transactions from 284,807 total records, and reports the cost of every decision.",
+    impact:
+      "Scores 284,807 card transactions at 0.862 PR-AUC and 0.852 F1, with a euro cost table per model.",
     problem:
       "Fraud is rare: only 0.173% of 284,807 European card transactions are fraud. A model that predicts 'legitimate' every time scores 99.8% accuracy and catches nothing. The task needs the right metric and the right class strategy.",
     contribution:
@@ -356,7 +362,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "imbalanced-learn", "Pandas", "NumPy", "Matplotlib"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-FraudDetection",
     visual: "shield",
-    accent: "#C7F36B",
+    accent: "#FFAA00",
   },
   {
     slug: "house-price-prediction",
@@ -367,8 +373,10 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "A leakage-safe regression system that predicts residential sale prices and explains the uncertainty behind each estimate.",
+    impact:
+      "Estimates 2,930 homes at 0.8585 R², $15,805 MAE and 8.33% MAPE, with prediction intervals.",
     problem:
-      "House prices are right-skewed, driven by dozens of correlated features, and easy to overfit. Buyers and analysts need an estimate with honest error ranges, not a single number.",
+      "House prices are right-skewed, driven by dozens of correlated features, and easy to overfit. Buyers and analysts need an estimate with realistic error ranges, not a single number.",
     contribution:
       "Built the full pipeline: validating data on load, handling skew and multicollinearity, encoding categorical profiles, comparing linear baselines against regularised models, and reporting error by price band.",
     approach: [
@@ -393,7 +401,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "Pandas", "NumPy", "Matplotlib", "Jupyter"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-HousePricePrediction",
     visual: "chart",
-    accent: "#6FC2FF",
+    accent: "#35B5FF",
   },
   {
     slug: "sentiment-analysis",
@@ -404,6 +412,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "A reproducible TF-IDF and classic-ML pipeline that classifies tweets as negative, neutral or positive, with the test split opened exactly once.",
+    impact:
+      "Classifies 12,284 held-out tweets at 0.5617 macro-F1, with 39 tests guarding against leakage.",
     problem:
       "Tweet sentiment is noisy, class-imbalanced and easy to inflate with leakage. The task is a trustworthy benchmark, not a leaderboard number.",
     contribution:
@@ -430,7 +440,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "TF-IDF", "NLTK", "Pandas", "pytest"],
     github: "https://github.com/BasaSohan/DataAnalytics-L1-SentimentAnalysis",
     visual: "wave",
-    accent: "#A99BFF",
+    accent: "#22C7E6",
   },
   {
     slug: "customer-segmentation",
@@ -441,6 +451,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "Segments e-commerce customers by recency, frequency and monetary value to show who drives revenue and who is at risk of churning.",
+    impact:
+      "Turns 541,909 transactions into RFM segments that show who drives revenue and who may churn.",
     problem:
       "One marketing message does not fit every customer. The business needs clear, actionable segments, not a single average.",
     contribution:
@@ -467,7 +479,7 @@ export const projects: Project[] = [
     stack: ["Python", "Pandas", "NumPy", "scikit-learn", "Matplotlib"],
     github: "https://github.com/BasaSohan/DataAnalytics-L1-CustomerSegmentation",
     visual: "cluster",
-    accent: "#5FD6B4",
+    accent: "#00C896",
   },
   {
     slug: "google-play-market-intelligence",
@@ -478,6 +490,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "An end-to-end market analysis of categories, ratings, installs, pricing, competition and review sentiment, with three recommendations for new apps.",
+    impact:
+      "Turns 10,841 apps and 64,295 reviews into a 14-category comparison and 3 market recommendations.",
     problem:
       "App developers need to know where demand exists and where competition is already too dense. Ratings alone do not answer that.",
     contribution:
@@ -504,7 +518,7 @@ export const projects: Project[] = [
     stack: ["Python", "Pandas", "NumPy", "Matplotlib", "NLP", "Jupyter"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-GooglePlayStoreAnalysis",
     visual: "grid",
-    accent: "#E8C56A",
+    accent: "#FFC24A",
   },
   {
     slug: "autocomplete-autocorrect",
@@ -515,6 +529,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "A text prediction and spelling correction engine built from first principles on The Adventures of Sherlock Holmes, with a Streamlit demo.",
+    impact:
+      "Reaches 0.2652 Precision@3 (5,233 top-3 hits out of 19,732) and ships autocomplete and autocorrect in one demo.",
     problem:
       "Autocomplete and autocorrect are everyday features. Building them from scratch shows how language models work before deep learning enters the picture.",
     contribution:
@@ -541,7 +557,7 @@ export const projects: Project[] = [
     stack: ["Python", "NLTK", "Streamlit", "pytest", "Pandas"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-AutocompleteAutocorrect",
     visual: "text",
-    accent: "#B5E56B",
+    accent: "#00E676",
   },
   {
     slug: "wine-quality-prediction",
@@ -552,6 +568,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "Compares Random Forest, SGD and SVC classifiers on the UCI Wine Quality dataset with feature importance and an interactive predictor.",
+    impact:
+      "Compares 3 classifiers on UCI wine data and selects SGD at 0.9205 accuracy and 0.9040 F1.",
     problem:
       "Wine quality is scored by tasters. Can physicochemical measurements predict the score, and which features matter?",
     contribution:
@@ -578,7 +596,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "Pandas", "NumPy", "Matplotlib", "Jupyter"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-WineQualityPrediction",
     visual: "wine",
-    accent: "#E58FB3",
+    accent: "#2FE08A",
   },
   {
     slug: "nexus-saas",
@@ -589,6 +607,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "A full-stack SaaS project management platform with multi-tenancy, Stripe billing, role-based access control and real-time analytics.",
+    impact:
+      "Ships 2 applications (web + API) with multi-tenant RBAC, Stripe billing and a Dockerised stack.",
     problem:
       "A B2B SaaS product needs tenant isolation, secure auth, billing lifecycle handling and analytics before any core feature is useful.",
     contribution:
@@ -615,7 +635,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Redis", "Stripe", "Docker"],
     github: "https://github.com/BasaSohan/nexus-saas",
     visual: "mesh",
-    accent: "#86A9FF",
+    accent: "#3D8BFF",
   },
   {
     slug: "ecommerce-microservices",
@@ -626,6 +646,8 @@ export const projects: Project[] = [
     featured: true,
     summary:
       "An event-driven e-commerce backend split into independent services behind a gateway, with service discovery, JWT auth and circuit breakers.",
+    impact:
+      "Splits the backend into 7 Spring Boot services with Kafka events, Eureka discovery and circuit breakers.",
     problem:
       "A monolith couples deployments and fails as one unit under load. Checkout, inventory and payment need independent scaling and fault isolation.",
     contribution:
@@ -652,7 +674,7 @@ export const projects: Project[] = [
     stack: ["Java", "Spring Boot", "Spring Cloud Gateway", "Eureka", "Apache Kafka", "Resilience4j", "JWT", "Docker"],
     github: "https://github.com/BasaSohan/week11-ecommerce-microservices",
     visual: "orbit",
-    accent: "#F0A36B",
+    accent: "#FFAA00",
   },
 ];
 

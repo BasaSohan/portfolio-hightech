@@ -1,18 +1,22 @@
-import Link from "next/link";
+"use client";
+
+import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import { profile } from "@/data/content";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
 
 const footLinks = [
-  { href: "/#about", label: "About" },
-  { href: "/#skills", label: "Skills" },
-  { href: "/#projects", label: "Projects" },
-  { href: "/#experience", label: "Experience" },
-  { href: "/#achievements", label: "Achievements" },
-  { href: "/#contact", label: "Contact" },
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "achievements", label: "Achievements" },
+  { id: "contact", label: "Contact" },
 ];
 
 export function Footer() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const year = new Date().getFullYear();
   return (
     <footer className="relative bg-obsidian pt-20 pb-12">
@@ -21,22 +25,22 @@ export function Footer() {
         <div className="grid gap-10 pb-12 lg:grid-cols-[1.2fr_0.7fr_0.7fr]">
           <div>
             <div className="flex items-center gap-3">
-              <span className="relative grid h-11 w-11 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.04] font-serif text-[1.2rem] italic">
+              <span className="relative grid h-11 w-11 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.04] font-display text-[1.2rem] font-bold">
                 SB
               </span>
               <div>
                 <div className="font-display text-[1rem] font-medium tracking-tight text-ivory">{profile.name}</div>
-                <div className="font-mono text-[0.68rem] tracking-[0.12em] text-dim uppercase">
+                <div className="font-mono text-[0.68rem] tracking-[0.14em] text-dim uppercase">
                   Data Analytics · AI/ML · Software
                 </div>
               </div>
             </div>
             <p className="mt-5 max-w-sm text-[0.9rem] leading-relaxed text-slate">
-              Building data analytics, machine learning and full-stack software with honest evaluation and published evidence.
+              Building data analytics, machine learning and full-stack software with measured results and published code.
             </p>
             <a
               href={`mailto:${profile.email}`}
-              className="mt-4 inline-flex min-h-11 items-center font-serif text-[1.3rem] italic text-ivory transition-colors hover:text-cobalt-soft"
+              className="mt-4 inline-flex min-h-11 items-center font-display text-[1.3rem] font-bold tracking-[-0.03em] text-ivory transition-colors hover:text-matrix-green"
             >
               {profile.email}
             </a>
@@ -46,10 +50,13 @@ export function Footer() {
             <div className="mono-label mb-4 text-dim">Sections</div>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[0.9rem] text-slate">
               {footLinks.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="inline-flex min-h-11 items-center transition-colors hover:text-ivory">
+                <li key={l.id}>
+                  <a
+                    href={isHome ? `#${l.id}` : `/#${l.id}`}
+                    className="inline-flex min-h-11 items-center transition-colors hover:text-ivory"
+                  >
                     {l.label}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -63,7 +70,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="GitHub"
-                className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.03] text-slate transition-colors hover:border-cobalt-soft/60 hover:text-ivory"
+                className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.03] text-slate transition-colors hover:border-matrix-blue/80 hover:text-ivory"
               >
                 <GithubIcon className="h-4 w-4" />
               </a>
@@ -72,14 +79,14 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="LinkedIn"
-                className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.03] text-slate transition-colors hover:border-cobalt-soft/60 hover:text-ivory"
+                className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.03] text-slate transition-colors hover:border-matrix-blue/80 hover:text-ivory"
               >
                 <LinkedinIcon className="h-4 w-4" />
               </a>
               <a
                 href={profile.resume}
                 download
-                className="ml-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-ivory/12 bg-ivory/[0.03] px-4 py-2 text-[0.84rem] text-slate transition-colors hover:border-cobalt-soft/60 hover:text-ivory"
+                className="ml-2 inline-flex min-h-11 items-center gap-2 rounded-full border border-ivory/12 bg-ivory/[0.03] px-4 py-2 text-[0.84rem] text-slate transition-colors hover:border-matrix-blue/80 hover:text-ivory"
               >
                 Résumé
               </a>
@@ -90,7 +97,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-2 border-t border-ivory/[0.08] pt-6 font-mono text-[0.7rem] leading-relaxed tracking-[0.04em] text-dim sm:flex-row">
+        <div className="flex flex-col justify-between gap-2 border-t border-ivory/[0.08] pt-6 font-mono text-[0.7rem] leading-relaxed tracking-[0.14em] text-dim uppercase sm:flex-row">
           <span>© {year} {profile.name}. All rights reserved.</span>
           <span>Built with Next.js, React Three Fiber, GSAP, Framer Motion and Lenis.</span>
         </div>

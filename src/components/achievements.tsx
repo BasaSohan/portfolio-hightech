@@ -30,7 +30,7 @@ export function Achievements() {
             <Reveal key={item.title} delay={i * 0.07} className="h-full">
               <div className="card h-full p-6 sm:p-7">
                 <div className="mb-6 flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center rounded-full border border-cobalt-soft/30 bg-cobalt/15 text-cobalt-soft">
+                  <span className="grid h-11 w-11 place-items-center rounded-full border border-matrix-blue/40 bg-matrix-blue/15 text-matrix-blue">
                     <Award size={18} />
                   </span>
                   <span className="font-mono text-[0.66rem] tracking-[0.16em] text-dim">
@@ -40,7 +40,7 @@ export function Achievements() {
                 <h3 className="font-display text-[1.08rem] font-medium leading-snug tracking-tight text-ivory">
                   {item.title}
                 </h3>
-                <div className="mt-2 font-mono text-[0.68rem] tracking-[0.06em] text-cobalt-soft">{item.org}</div>
+                <div className="mt-2 font-mono text-[0.68rem] tracking-[0.06em] text-matrix-blue">{item.org}</div>
                 <p className="mt-3.5 text-[0.9rem] leading-[1.7] text-muted">{item.detail}</p>
               </div>
             </Reveal>
@@ -50,7 +50,7 @@ export function Achievements() {
         <div className="mt-20 grid gap-12 border-t border-ivory/10 pt-12 lg:grid-cols-[1.45fr_0.65fr] lg:gap-14">
           <div>
             <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-              <h3 className="font-serif text-[2.1rem] leading-none tracking-[-0.02em] text-ivory">
+              <h3 className="font-display font-bold text-[2.1rem] leading-none tracking-[-0.03em] text-ivory">
                 Certifications{" "}
                 <span className="align-middle font-mono text-[0.68rem] tracking-[0.14em] text-dim">
                   {String(certifications.length).padStart(2, "0")}
@@ -63,9 +63,9 @@ export function Achievements() {
                     type="button"
                     aria-pressed={filter === a}
                     onClick={() => setFilter(a)}
-                    className={`inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 font-mono text-[0.68rem] tracking-wide transition-all duration-300 ${
+                    className={`inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.14em] transition-all duration-300 ${
                       filter === a
-                        ? "border-cobalt-deep bg-cobalt-deep text-white"
+                        ? "border-matrix-green bg-matrix-green font-semibold text-obsidian"
                         : "border-ivory/12 bg-ivory/[0.03] text-slate hover:border-ivory/30 hover:text-ivory"
                     }`}
                   >
@@ -82,7 +82,7 @@ export function Achievements() {
                     href={cert.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group flex h-full items-start justify-between gap-3 rounded-2xl border border-ivory/[0.08] bg-graphite/70 px-4 py-4 transition-all duration-300 hover:border-cobalt-soft/45 hover:bg-graphite"
+                    className="group flex h-full items-start justify-between gap-3 rounded-2xl border border-ivory/[0.08] bg-graphite/70 px-4 py-4 transition-all duration-300 hover:border-matrix-blue/60 hover:bg-graphite"
                   >
                     <div>
                       <div className="text-[0.9rem] font-medium leading-snug text-ivory/95">{cert.name}</div>
@@ -91,7 +91,7 @@ export function Achievements() {
                         {cert.date ? ` · ${cert.date}` : ""}
                       </div>
                     </div>
-                    <ExternalLink size={14} className="mt-1 shrink-0 text-dim transition-colors group-hover:text-cobalt-soft" />
+                    <ExternalLink size={14} className="mt-1 shrink-0 text-dim transition-colors group-hover:text-matrix-green" />
                   </a>
                 </Reveal>
               ))}
@@ -99,7 +99,7 @@ export function Achievements() {
           </div>
 
           <div>
-            <h3 className="mb-7 font-serif text-[2.1rem] leading-none tracking-[-0.02em] text-ivory">Continuous learning</h3>
+            <h3 className="mb-7 font-display font-bold text-[2.1rem] leading-none tracking-[-0.03em] text-ivory">Continuous learning</h3>
             <div className="space-y-2.5">
               {learning.map((l, i) => (
                 <Reveal key={l.name} delay={i * 0.06}>

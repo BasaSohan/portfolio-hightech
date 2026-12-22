@@ -4,8 +4,18 @@ import type { Project } from "@/data/content";
  * Deterministic, code-drawn artwork for each project.
  * No external images: every visual is an SVG composition in the project accent colour.
  */
-export function ProjectVisual({ project, className }: { project: Project; className?: string }) {
+export function ProjectVisual({
+  project,
+  className,
+  uid = "",
+}: {
+  project: Project;
+  className?: string;
+  /** Makes SVG ids unique when the same project is drawn twice on one page. */
+  uid?: string;
+}) {
   const { visual, accent, slug } = project;
+  const idBase = uid ? `${slug}-${uid}` : slug;
   const seed = Array.from(slug).reduce((a, c) => a + c.charCodeAt(0), 0);
   // Round so server and client emit identical SVG opacity values (no hydration mismatch).
   const rnd = (i: number) => {
@@ -17,18 +27,18 @@ export function ProjectVisual({ project, className }: { project: Project; classN
     <div
       className={`pv relative h-full w-full overflow-hidden ${className ?? ""}`}
       style={{
-        background: `radial-gradient(120% 90% at 78% 12%, ${accent}33 0%, transparent 55%), radial-gradient(90% 80% at 12% 100%, #4169ff26 0%, transparent 60%), linear-gradient(160deg, #121722 0%, #0b0d10 100%)`,
+        background: `radial-gradient(120% 90% at 78% 12%, ${accent}33 0%, transparent 55%), radial-gradient(90% 80% at 12% 100%, #00ff4126 0%, transparent 60%), linear-gradient(160deg, #121722 0%, #0b0d10 100%)`,
       }}
       aria-hidden="true"
     >
       {/* fine grid */}
       <svg className="absolute inset-0 h-full w-full opacity-[0.16]" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <pattern id={`grid-${slug}`} width="26" height="26" patternUnits="userSpaceOnUse">
+          <pattern id={`grid-${idBase}`} width="26" height="26" patternUnits="userSpaceOnUse">
             <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#ffffff" strokeWidth="0.5" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill={`url(#grid-${slug})`} />
+        <rect width="100%" height="100%" fill={`url(#grid-${idBase})`} />
       </svg>
 
       <svg
@@ -38,29 +48,29 @@ export function ProjectVisual({ project, className }: { project: Project; classN
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <linearGradient id={`g-${slug}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#4169ff" />
+          <linearGradient id={`g-${idBase}`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#00ff41" />
             <stop offset="55%" stopColor={accent} />
-            <stop offset="100%" stopColor="#8ea2ff" />
+            <stop offset="100%" stopColor="#0055ff" />
           </linearGradient>
-          <radialGradient id={`glow-${slug}`} cx="50%" cy="50%" r="50%">
+          <radialGradient id={`glow-${idBase}`} cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor={accent} stopOpacity="0.9" />
             <stop offset="100%" stopColor={accent} stopOpacity="0" />
           </radialGradient>
-          <filter id={`blur-${slug}`}>
+          <filter id={`blur-${idBase}`}>
             <feGaussianBlur stdDeviation="5" />
           </filter>
         </defs>
 
         {visual === "pulse" && (
           <g>
-            <circle cx="290" cy="110" r="70" fill={`url(#glow-${slug})`} opacity="0.35" />
+            <circle cx="290" cy="110" r="70" fill={`url(#glow-${idBase})`} opacity="0.35" />
             {[30, 52, 74].map((r) => (
               <circle key={r} cx="290" cy="110" r={r} fill="none" stroke={accent} strokeOpacity="0.35" strokeDasharray="3 7" />
             ))}
-            <circle cx="290" cy="110" r="24" fill="none" stroke={`url(#g-${slug})`} strokeWidth="2" />
+            <circle cx="290" cy="110" r="24" fill="none" stroke={`url(#g-${idBase})`} strokeWidth="2" />
             <path d="M20 150 L80 150 L100 150 L112 110 L126 182 L142 72 L158 150 L200 150 L230 150 L242 128 L252 162 L264 150 L340 150"
-              fill="none" stroke={`url(#g-${slug})`} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              fill="none" stroke={`url(#g-${idBase})`} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx="142" cy="72" r="4" fill={accent} />
             {Array.from({ length: 9 }).map((_, i) => (
               <rect key={i} x={i * 40 + 10} y={196} width="26" height="3" rx="1.5" fill="#ffffff" opacity={0.12 + rnd(i) * 0.2} />
@@ -70,7 +80,7 @@ export function ProjectVisual({ project, className }: { project: Project; classN
 
         {visual === "shield" && (
           <g>
-            <circle cx="300" cy="100" r="80" fill={`url(#glow-${slug})`} opacity="0.3" />
+            <circle cx="300" cy="100" r="80" fill={`url(#glow-${idBase})`} opacity="0.3" />
             {[24, 46, 68, 90].map((r, i) => (
               <circle key={r} cx="300" cy="100" r={r} fill="none" stroke={accent} strokeOpacity={0.5 - i * 0.09} strokeWidth="1" />
             ))}
@@ -81,18 +91,18 @@ export function ProjectVisual({ project, className }: { project: Project; classN
               const d = Math.hypot(x - 300, y - 100);
               return <circle key={i} cx={x} cy={y} r={d < 46 ? 2.4 : 1.4} fill={d < 46 ? accent : "#ffffff"} opacity={d < 46 ? 0.95 : 0.28} />;
             })}
-            <path d="M40 190 C 100 170, 150 120, 220 60" fill="none" stroke={`url(#g-${slug})`} strokeWidth="1.5" strokeDasharray="4 5" opacity="0.7" />
+            <path d="M40 190 C 100 170, 150 120, 220 60" fill="none" stroke={`url(#g-${idBase})`} strokeWidth="1.5" strokeDasharray="4 5" opacity="0.7" />
           </g>
         )}
 
         {visual === "chart" && (
           <g>
-            <circle cx="300" cy="80" r="76" fill={`url(#glow-${slug})`} opacity="0.28" />
+            <circle cx="300" cy="80" r="76" fill={`url(#glow-${idBase})`} opacity="0.28" />
             <line x1="30" y1="178" x2="370" y2="178" stroke="#ffffff" strokeOpacity="0.18" />
             {Array.from({ length: 12 }).map((_, i) => {
               const h = 20 + rnd(i) * 104;
               return (
-                <rect key={i} x={40 + i * 26} y={178 - h} width="14" height={h} rx="3" fill={`url(#g-${slug})`} opacity={0.25 + (i / 12) * 0.55} />
+                <rect key={i} x={40 + i * 26} y={178 - h} width="14" height={h} rx="3" fill={`url(#g-${idBase})`} opacity={0.25 + (i / 12) * 0.55} />
               );
             })}
             <path d="M40 158 L78 140 L118 146 L158 112 L198 118 L238 86 L278 92 L326 58" fill="none" stroke={accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -105,13 +115,13 @@ export function ProjectVisual({ project, className }: { project: Project; classN
 
         {visual === "wave" && (
           <g>
-            <circle cx="200" cy="110" r="90" fill={`url(#glow-${slug})`} opacity="0.22" />
+            <circle cx="200" cy="110" r="90" fill={`url(#glow-${idBase})`} opacity="0.22" />
             {[0, 1, 2, 3, 4].map((i) => (
               <path
                 key={i}
                 d={`M 0 ${90 + i * 18} C 70 ${50 + i * 16}, 120 ${150 - i * 10}, 190 ${105 + i * 8} S 320 ${70 + i * 20}, 400 ${112 + i * 6}`}
                 fill="none"
-                stroke={`url(#g-${slug})`}
+                stroke={`url(#g-${idBase})`}
                 strokeWidth={i === 2 ? 2.4 : 1.2}
                 opacity={1 - i * 0.17}
               />
@@ -126,8 +136,8 @@ export function ProjectVisual({ project, className }: { project: Project; classN
           <g>
             {[
               { cx: 110, cy: 90, n: 26, c: accent },
-              { cx: 290, cy: 78, n: 20, c: "#4169ff" },
-              { cx: 220, cy: 158, n: 14, c: "#8ea2ff" },
+              { cx: 290, cy: 78, n: 20, c: "#00ff41" },
+              { cx: 220, cy: 158, n: 14, c: "#0055ff" },
             ].map((cl, ci) => (
               <g key={ci}>
                 <circle cx={cl.cx} cy={cl.cy} r="48" fill={cl.c} opacity="0.08" />
@@ -144,7 +154,7 @@ export function ProjectVisual({ project, className }: { project: Project; classN
 
         {visual === "grid" && (
           <g>
-            <circle cx="280" cy="100" r="86" fill={`url(#glow-${slug})`} opacity="0.22" />
+            <circle cx="280" cy="100" r="86" fill={`url(#glow-${idBase})`} opacity="0.22" />
             {Array.from({ length: 35 }).map((_, i) => {
               const col = i % 7;
               const row = Math.floor(i / 7);
@@ -159,8 +169,8 @@ export function ProjectVisual({ project, className }: { project: Project; classN
         )}
 
         {visual === "text" && (
-          <g fontFamily="monospace">
-            <circle cx="300" cy="100" r="80" fill={`url(#glow-${slug})`} opacity="0.2" />
+          <g style={{ fontFamily: "var(--font-mono)" }}>
+            <circle cx="300" cy="100" r="80" fill={`url(#glow-${idBase})`} opacity="0.2" />
             <rect x="46" y="58" width="240" height="34" rx="10" fill="#ffffff" fillOpacity="0.05" stroke={accent} strokeOpacity="0.55" />
             <rect x="160" y="70" width="2" height="14" fill={accent} />
             {["foot", "strategy", "mystery"].map((w, i) => (
@@ -168,22 +178,22 @@ export function ProjectVisual({ project, className }: { project: Project; classN
                 <rect x="46" y={104 + i * 30} width="150" height="24" rx="7" fill="#ffffff" fillOpacity={i === 0 ? 0.09 : 0.04} />
               </g>
             ))}
-            <path d="M250 140 C280 130, 300 150, 336 120" fill="none" stroke={`url(#g-${slug})`} strokeWidth="1.6" />
+            <path d="M250 140 C280 130, 300 150, 336 120" fill="none" stroke={`url(#g-${idBase})`} strokeWidth="1.6" />
             <circle cx="336" cy="120" r="4" fill={accent} />
           </g>
         )}
 
         {visual === "wine" && (
           <g>
-            <circle cx="292" cy="106" r="78" fill={`url(#glow-${slug})`} opacity="0.3" />
+            <circle cx="292" cy="106" r="78" fill={`url(#glow-${idBase})`} opacity="0.3" />
             {Array.from({ length: 18 }).map((_, i) => {
               const h = 30 + rnd(i) * 100;
               const x = 36 + i * 12;
               const v = 176 - h;
-              return <circle key={i} cx={x} cy={v} r={2.2 + rnd(i + 3) * 2.6} fill={i > 11 ? "#4169ff" : accent} opacity={0.35 + rnd(i + 7) * 0.6} />;
+              return <circle key={i} cx={x} cy={v} r={2.2 + rnd(i + 3) * 2.6} fill={i > 11 ? "#00ff41" : accent} opacity={0.35 + rnd(i + 7) * 0.6} />;
             })}
             <line x1="30" y1="180" x2="220" y2="180" stroke="#ffffff" strokeOpacity="0.15" />
-            <circle cx="292" cy="106" r="42" fill="none" stroke={`url(#g-${slug})`} strokeWidth="2" />
+            <circle cx="292" cy="106" r="42" fill="none" stroke={`url(#g-${idBase})`} strokeWidth="2" />
             <circle cx="292" cy="106" r="28" fill="none" stroke={accent} strokeOpacity="0.45" strokeDasharray="2 5" />
             <circle cx="292" cy="106" r="7" fill={accent} />
           </g>
@@ -191,7 +201,7 @@ export function ProjectVisual({ project, className }: { project: Project; classN
 
         {visual === "mesh" && (
           <g>
-            <circle cx="290" cy="100" r="86" fill={`url(#glow-${slug})`} opacity="0.24" />
+            <circle cx="290" cy="100" r="86" fill={`url(#glow-${idBase})`} opacity="0.24" />
             {(() => {
               const pts = Array.from({ length: 14 }).map((_, i) => ({
                 x: 36 + rnd(i) * 330,
@@ -206,7 +216,7 @@ export function ProjectVisual({ project, className }: { project: Project; classN
               return (
                 <>
                   {links.map(([a, b], k) => (
-                    <line key={k} x1={pts[a].x} y1={pts[a].y} x2={pts[b].x} y2={pts[b].y} stroke={`url(#g-${slug})`} strokeWidth="1" opacity="0.4" />
+                    <line key={k} x1={pts[a].x} y1={pts[a].y} x2={pts[b].x} y2={pts[b].y} stroke={`url(#g-${idBase})`} strokeWidth="1" opacity="0.4" />
                   ))}
                   {pts.map((p, i) => (
                     <g key={i}>
@@ -222,10 +232,10 @@ export function ProjectVisual({ project, className }: { project: Project; classN
 
         {visual === "orbit" && (
           <g>
-            <circle cx="220" cy="110" r="26" fill={`url(#glow-${slug})`} opacity="0.7" />
+            <circle cx="220" cy="110" r="26" fill={`url(#glow-${idBase})`} opacity="0.7" />
             <circle cx="220" cy="110" r="10" fill="none" stroke={accent} strokeWidth="2" />
             {[34, 62, 90].map((r, i) => (
-              <ellipse key={r} cx="220" cy="110" rx={r + 22} ry={r * 0.55} fill="none" stroke={i === 1 ? accent : "#4169ff"} strokeOpacity={0.55 - i * 0.1} strokeWidth="1.1" />
+              <ellipse key={r} cx="220" cy="110" rx={r + 22} ry={r * 0.55} fill="none" stroke={i === 1 ? accent : "#00ff41"} strokeOpacity={0.55 - i * 0.1} strokeWidth="1.1" />
             ))}
             {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
               const a = (i / 8) * Math.PI * 2;

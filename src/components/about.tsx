@@ -47,7 +47,7 @@ export function About() {
                       key={item.k}
                       className="grid grid-cols-[2.6rem_1fr] items-baseline gap-x-4 gap-y-1 border-b border-carbon/10 py-5 sm:grid-cols-[3.2rem_9rem_1fr] sm:gap-x-6"
                     >
-                      <span className="font-mono text-[0.66rem] tracking-[0.18em] text-cobalt-ink">
+                      <span className="font-mono text-[0.66rem] tracking-[0.18em] text-matrix-green-ink">
                         {String(i + 1).padStart(2, "0")}
                       </span>
                       <span className="font-display text-[1.05rem] font-medium tracking-tight text-carbon">
@@ -67,8 +67,8 @@ export function About() {
             <aside className="rounded-[28px] border border-carbon/10 bg-paper-2 p-7 lg:sticky lg:top-28 md:p-8">
               <div className="mb-6 flex items-center justify-between gap-3">
                 <span className="mono-label !text-ash">Profile</span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-cobalt-ink/25 bg-cobalt-ink/[0.07] px-3 py-1.5 font-mono text-[0.64rem] tracking-[0.08em] text-cobalt-ink uppercase">
-                  <span className="h-1.5 w-1.5 rounded-full bg-cobalt-ink" aria-hidden="true" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-matrix-green-ink/25 bg-matrix-green-ink/[0.07] px-3 py-1.5 font-mono text-[0.64rem] tracking-[0.14em] text-matrix-green-ink uppercase">
+                  <span className="h-1.5 w-1.5 rounded-full bg-matrix-green-ink" aria-hidden="true" />
                   Open to work
                 </span>
               </div>
@@ -83,7 +83,7 @@ export function About() {
               </dl>
 
               <div className="mt-7 rounded-2xl bg-obsidian p-5 text-ivory">
-                <div className="mb-2.5 flex items-center gap-2 font-mono text-[0.66rem] tracking-[0.16em] text-cobalt-soft uppercase">
+                <div className="mb-2.5 flex items-center gap-2 font-mono text-[0.66rem] tracking-[0.16em] text-matrix-blue uppercase">
                   <span className="eyebrow-dot" aria-hidden="true" /> Currently exploring
                 </div>
                 <p className="text-[0.86rem] leading-relaxed text-ivory/75">
