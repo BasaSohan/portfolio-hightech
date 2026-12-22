@@ -77,23 +77,25 @@ export function Achievements() {
 
             <ul className="grid gap-2.5 sm:grid-cols-2">
               {shown.map((cert, i) => (
-                <Reveal key={cert.name} delay={(i % 2) * 0.03} className="h-full">
-                  <a
-                    href={cert.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex h-full items-start justify-between gap-3 rounded-2xl border border-ivory/[0.08] bg-graphite/70 px-4 py-4 transition-all duration-300 hover:border-matrix-blue/60 hover:bg-graphite"
-                  >
-                    <div>
-                      <div className="text-[0.9rem] font-medium leading-snug text-ivory/95">{cert.name}</div>
-                      <div className="mt-1.5 font-mono text-[0.66rem] tracking-[0.04em] text-dim">
-                        {cert.authority}
-                        {cert.date ? ` · ${cert.date}` : ""}
+                <li key={cert.name} className="h-full">
+                  <Reveal delay={(i % 2) * 0.03} className="h-full">
+                    <a
+                      href={cert.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group flex h-full items-start justify-between gap-3 rounded-2xl border border-ivory/[0.08] bg-graphite/70 px-4 py-4 transition-all duration-300 hover:border-matrix-blue/60 hover:bg-graphite"
+                    >
+                      <div>
+                        <div className="text-[0.9rem] font-medium leading-snug text-ivory/95">{cert.name}</div>
+                        <div className="mt-1.5 font-mono text-[0.66rem] tracking-[0.04em] text-dim">
+                          {cert.authority}
+                          {cert.date ? ` · ${cert.date}` : ""}
+                        </div>
                       </div>
-                    </div>
-                    <ExternalLink size={14} className="mt-1 shrink-0 text-dim transition-colors group-hover:text-matrix-green" />
-                  </a>
-                </Reveal>
+                      <ExternalLink size={14} className="mt-1 shrink-0 text-dim transition-colors group-hover:text-matrix-green" />
+                    </a>
+                  </Reveal>
+                </li>
               ))}
             </ul>
           </div>

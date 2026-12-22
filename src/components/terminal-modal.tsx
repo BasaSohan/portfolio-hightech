@@ -16,6 +16,7 @@ export function TerminalModal({ project, onClose }: { project: Project; onClose:
   const snippet = snippets[project.slug];
   const study = caseStudies[project.slug];
   const closeRef = useRef<HTMLButtonElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -43,21 +44,59 @@ export function TerminalModal({ project, onClose }: { project: Project; onClose:
     setMounted(true);
   }, []);
 
+  // Modal behaviour: lock page scroll, move focus inside, trap Tab and
+  // restore both scroll and focus when the viewer closes.
   useEffect(() => {
+    if (!mounted) return;
     const previous = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeRef.current?.focus();
+
+    const focusables = () => {
+      const root = windowRef.current;
+      if (!root) return [] as HTMLElement[];
+      return Array.from(
+        root.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.getClientRects().length > 0);
+    };
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (!items.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      const inside = !!windowRef.current && !!active && windowRef.current.contains(active);
+      if (event.shiftKey) {
+        if (!inside || active === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (!inside || active === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
       previous?.focus?.();
     };
-  }, [onClose]);
+  }, [mounted, onClose]);
 
   useEffect(() => {
     setShown(0);
@@ -92,7 +131,7 @@ export function TerminalModal({ project, onClose }: { project: Project; onClose:
 
   return createPortal(
     <div className="terminal-panel" role="dialog" aria-modal="true" aria-label={`View code: ${project.title}`} onClick={onClose}>
-      <div className="terminal-window" onClick={(event) => event.stopPropagation()}>
+      <div ref={windowRef} className="terminal-window" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 border-b border-ivory/10 px-4 py-3">
           <span className="inline-flex items-center gap-2 font-mono text-[0.66rem] uppercase tracking-[0.16em] text-ivory/75">
             <Terminal size={13} className="text-matrix-green" aria-hidden="true" />

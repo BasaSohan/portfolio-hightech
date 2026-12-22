@@ -72,6 +72,7 @@ export function Skills() {
   const [focusMode] = useFocusMode();
   const [codeMode] = useCodeMode();
   const stageRef = useRef<HTMLDivElement>(null);
+  const labelsRef = useRef<HTMLDivElement>(null);
 
   const totalSkills = useMemo(
     () => skillCategories.reduce((sum, c) => sum + c.skills.length, 0),
@@ -249,8 +250,19 @@ export function Skills() {
                       onHoverSkill={handleHover}
                       onReady={handleReady}
                       active={stageActive && !focusMode}
+                      labelsRef={labelsRef}
                     />
                   </SceneBoundary>
+                </div>
+              )}
+
+              {show3d && (
+                <div ref={labelsRef} className="skills-3d-labels" aria-hidden="true">
+                  {skillCategories.map((cat) => (
+                    <span key={cat.id} className="skill3d-label" data-active="false">
+                      {cat.short}
+                    </span>
+                  ))}
                 </div>
               )}
 

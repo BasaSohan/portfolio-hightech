@@ -12,7 +12,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
-import { EASE_OUT, prefersReducedMotion } from "@/lib/motion";
+import { EASE_OUT, isLowPowerDevice, prefersReducedMotion } from "@/lib/motion";
 
 const IntroContext = createContext(true);
 
@@ -75,7 +75,10 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     } catch {
       seen = false;
     }
-    if (prefersReducedMotion() || seen || window.location.hash) {
+    // Phones and constrained devices skip the opening curtain entirely so
+    // the hero is visible on first paint (also keeps mobile LCP fast).
+    const smallScreen = window.matchMedia("(max-width: 767px)").matches;
+    if (prefersReducedMotion() || seen || window.location.hash || smallScreen || isLowPowerDevice()) {
       setIntroDone(true);
       return;
     }
@@ -156,13 +159,23 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       lenis.scrollTo(el, { offset: -76, duration: 1.1 });
     };
 
+    // Scroll-pinned sections (the project carousel) request exact scroll targets.
+    const onScrollToY = (event: Event) => {
+      const detail = (event as CustomEvent<{ top?: number; duration?: number }>).detail;
+      if (!detail || typeof detail.top !== "number") return;
+      event.preventDefault();
+      lenis.scrollTo(detail.top, { duration: detail.duration ?? 0.65 });
+    };
+
     document.addEventListener("click", onClick);
     window.addEventListener("sb-scroll-top", onScrollTop);
     window.addEventListener("sb-scroll-to", onScrollTo);
+    window.addEventListener("sb-scroll-to-y", onScrollToY);
     return () => {
       document.removeEventListener("click", onClick);
       window.removeEventListener("sb-scroll-top", onScrollTop);
       window.removeEventListener("sb-scroll-to", onScrollTo);
+      window.removeEventListener("sb-scroll-to-y", onScrollToY);
       gsap.ticker.remove(onTick);
       lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();

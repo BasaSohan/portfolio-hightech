@@ -22,6 +22,9 @@ export function ProjectVisual({
     const x = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453;
     return Math.round((x - Math.floor(x)) * 10000) / 10000;
   };
+  // Trig-derived coordinates can differ in the last bit between server and
+  // browser math libraries. Fixed decimals keep SSR and hydration identical.
+  const coord = (n: number) => n.toFixed(2);
 
   return (
     <div
@@ -145,7 +148,7 @@ export function ProjectVisual({
                 {Array.from({ length: cl.n }).map((_, i) => {
                   const a = rnd(ci * 40 + i) * Math.PI * 2;
                   const r = Math.sqrt(rnd(ci * 40 + i + 9)) * 42;
-                  return <circle key={i} cx={cl.cx + Math.cos(a) * r} cy={cl.cy + Math.sin(a) * r} r={1.8 + rnd(i + ci) * 1.6} fill={cl.c} opacity="0.85" />;
+                  return <circle key={i} cx={coord(cl.cx + Math.cos(a) * r)} cy={coord(cl.cy + Math.sin(a) * r)} r={1.8 + rnd(i + ci) * 1.6} fill={cl.c} opacity="0.85" />;
                 })}
               </g>
             ))}
@@ -244,8 +247,8 @@ export function ProjectVisual({
               const y = 110 + Math.sin(a) * r * 0.55;
               return (
                 <g key={i}>
-                  <circle cx={x} cy={y} r="13" fill="#0e1116" stroke={accent} strokeOpacity="0.6" />
-                  <circle cx={x} cy={y} r="3.5" fill={accent} opacity="0.9" />
+                  <circle cx={coord(x)} cy={coord(y)} r="13" fill="#0e1116" stroke={accent} strokeOpacity="0.6" />
+                  <circle cx={coord(x)} cy={coord(y)} r="3.5" fill={accent} opacity="0.9" />
                 </g>
               );
             })}

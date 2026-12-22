@@ -110,9 +110,11 @@
     line-height: 1.15;
   }
 
+  /* Solid neon highlight with dark ink so selected text stays readable on
+     dark sections, light paper sections and gradient buttons alike. */
   ::selection {
-    background: rgba(0, 255, 65, 0.25);
-    color: #f2f0e8;
+    background: #00ff41;
+    color: #0b0d10;
   }
 
   :focus-visible {
@@ -921,8 +923,18 @@
   display: none;
 }
 
-/* labels rendered inside the 3D scene */
+/* labels projected over the 3D scene (managed outside the R3F root) */
+.skills-3d-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
 .skill3d-label {
+  position: absolute;
+  left: 0;
+  top: 0;
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.14em;
@@ -935,9 +947,14 @@
   background: rgba(11, 13, 16, 0.6);
   backdrop-filter: blur(4px);
   user-select: none;
-  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  transition: opacity 0.25s ease, color 0.25s ease, border-color 0.25s ease,
+    background 0.25s ease;
 }
 .skill3d-label[data-active="true"] {
+  opacity: 1;
   color: #ffffff;
   background: rgba(20, 24, 32, 0.94);
 }
@@ -1819,6 +1836,27 @@ html[data-focus="1"] *::after {
 
 /* ---------- Project carousel (3D coverflow) ---------- */
 
+.pj-region--pinned {
+  height: calc(100svh + var(--pj-pin-extra, 0svh));
+  position: relative;
+}
+.pj-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 5.5rem 0 1.25rem;
+  overflow: hidden;
+}
+.pj-pin-inner {
+  width: 100%;
+  transform: scale(var(--pj-scale, 1));
+  transform-origin: center center;
+}
+
 .pj-stage {
   position: relative;
   display: grid;
@@ -1830,6 +1868,12 @@ html[data-focus="1"] *::after {
   will-change: transform, opacity;
   border-color: color-mix(in srgb, var(--card-accent, #00ff41) 26%, transparent);
   background-image: linear-gradient(165deg, color-mix(in srgb, var(--card-accent, #00ff41) 9%, transparent), transparent 55%);
+}
+/* Framer Motion owns transform and opacity on carousel slides. The generic
+   .card transform transition would chase every animation frame, creating a
+   second lagging animation on every slide change. */
+.pj-slide.card {
+  transition: box-shadow 0.45s ease, border-color 0.35s ease;
 }
 .pj-slide::before {
   background: linear-gradient(140deg, var(--card-accent, #00ff41), transparent 38%, transparent 64%, rgba(0, 85, 255, 0.5));
@@ -1870,13 +1914,31 @@ html[data-focus="1"] *::after {
   cursor: not-allowed;
 }
 .carousel-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.carousel-dot::before {
+  content: "";
+  width: 8px;
   height: 6px;
   border-radius: 999px;
-  background: rgba(242, 240, 232, 0.2);
+  background: rgba(242, 240, 232, 0.28);
   transition: width 0.3s ease, background 0.3s ease;
 }
-.carousel-dot[data-active="true"] {
+.carousel-dot[data-active="true"]::before {
+  width: 24px;
   background: var(--gradient-cool);
+}
+.carousel-dot:focus-visible {
+  outline: 2px solid #00ff41;
+  outline-offset: 2px;
 }
 
 /* ---------- Engineering pipeline ---------- */
@@ -1939,6 +2001,219 @@ html[data-focus="1"] *::after {
 @keyframes caret-blink {
   to {
     visibility: hidden;
+  }
+}
+
+/* ---------- Case-study source viewer ---------- */
+
+.cv {
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  background: #0b0d10;
+  box-shadow: 0 34px 80px -52px rgba(0, 0, 0, 0.9), 0 0 60px -40px rgba(0, 255, 65, 0.25);
+}
+.cv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(242, 240, 232, 0.08);
+  background: rgba(20, 24, 32, 0.9);
+}
+.cv-dots {
+  display: flex;
+  gap: 0.32rem;
+}
+.cv-dots span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgba(242, 240, 232, 0.2);
+}
+.cv-dots span:nth-child(1) {
+  background: #ffaa00;
+}
+.cv-dots span:nth-child(2) {
+  background: #0055ff;
+}
+.cv-dots span:nth-child(3) {
+  background: #00ff41;
+}
+.cv-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: #e7e9ec;
+}
+.cv-meta {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-slate);
+}
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+.cv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 240, 232, 0.14);
+  background: rgba(242, 240, 232, 0.03);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(242, 240, 232, 0.82);
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.cv-btn:hover,
+.cv-btn:focus-visible {
+  border-color: rgba(0, 255, 65, 0.55);
+  color: #00ff41;
+  background: rgba(0, 255, 65, 0.06);
+}
+.cv-btn-accent {
+  border-color: rgba(0, 85, 255, 0.5);
+  background: rgba(0, 85, 255, 0.12);
+  color: #dbe7ff;
+}
+.cv-code {
+  margin: 0;
+  max-height: 30rem;
+  padding: 0.9rem 0 1rem;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.7;
+  color: #d7f5df;
+  tab-size: 2;
+  scrollbar-color: rgba(0, 255, 65, 0.35) transparent;
+}
+.cv-code code {
+  display: block;
+  min-width: max-content;
+}
+.cv-line {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding-right: 1rem;
+  transition: background-color 0.2s ease;
+}
+.cv-line:hover {
+  background: rgba(0, 255, 65, 0.07);
+}
+.cv[data-lit="true"] .cv-line {
+  animation: cv-line-flash 0.9s ease both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+@keyframes cv-line-flash {
+  0% {
+    background-color: rgba(0, 255, 65, 0.16);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+.cv-ln {
+  user-select: none;
+  text-align: right;
+  font-size: 0.68rem;
+  color: #7f8794;
+}
+.cv-text {
+  white-space: pre;
+}
+.cv-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid rgba(242, 240, 232, 0.08);
+  background: rgba(14, 17, 22, 0.75);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--color-slate);
+}
+.cv-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+.cv-repo:hover {
+  color: #00ff41;
+}
+.cv-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  color: #00ff41;
+  transition: opacity 0.25s ease, max-height 0.3s ease;
+}
+.cv-term[data-open="true"] {
+  max-height: 2.2rem;
+  opacity: 1;
+}
+.cv-term-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  animation: cv-type 1.1s steps(34, end) both;
+}
+@keyframes cv-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (max-width: 640px) {
+  .cv-meta {
+    display: none;
+  }
+  .cv-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+  .cv-btn {
+    flex: 1 1 auto;
+    min-height: 2.75rem;
+  }
+  .cv-line {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cv[data-lit="true"] .cv-line {
+    animation: none;
+  }
+  .cv-term-line {
+    animation: none;
   }
 }
 

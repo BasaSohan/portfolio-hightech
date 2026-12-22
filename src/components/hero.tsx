@@ -137,17 +137,23 @@ export function Hero() {
   useEffect(() => {
     if (reduced || !introDone || !root.current) return;
     gsap.registerPlugin(ScrollTrigger);
+    // Phones skip the opening curtain, so the hero entrance timeline would
+    // flash the already-painted content. Keep the hero static there and only
+    // run the scroll hand-off; desktop keeps the full entrance reveal.
+    const skipEntrance = window.matchMedia("(max-width: 767px)").matches;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(
-        ".hero-letter",
-        { scale: 0.5, yPercent: 28, opacity: 0, duration: 0.85, stagger: 0.04, transformOrigin: "50% 80%" },
-        0.1,
-      ).from(
-        ".hero-reveal, .hero-role, .hero-cta, .hero-stat",
-        { y: 22, opacity: 0, duration: 0.55, stagger: 0.05 },
-        0.4,
-      );
+      if (!skipEntrance) {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from(
+          ".hero-letter",
+          { scale: 0.5, yPercent: 28, opacity: 0, duration: 0.85, stagger: 0.04, transformOrigin: "50% 80%" },
+          0.1,
+        ).from(
+          ".hero-reveal, .hero-role, .hero-cta, .hero-stat",
+          { y: 22, opacity: 0, duration: 0.55, stagger: 0.05 },
+          0.4,
+        );
+      }
 
       // Smooth hand-off into About: content lifts and softens slightly as the hero leaves.
       // The same trigger writes scroll progress for the particle field.

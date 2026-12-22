@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { BookOpen, Download, Menu, X } from "lucide-react";
 import { profile } from "@/data/content";
 import { useFocusMode } from "@/lib/focus-mode";
+import { inViewportBand } from "@/lib/viewport";
 
 const links = [
   { id: "about", label: "About" },
@@ -142,6 +143,9 @@ export function Nav() {
         return;
       }
       if (target?.closest?.("[data-arrow-owner]")) return;
+      // An arrow-owned widget in view (the projects carousel) takes priority
+      // over section navigation for left/right arrows.
+      if (inViewportBand(document.querySelector("[data-arrow-owner]"))) return;
       if (document.documentElement.dataset.code === "1") return;
       if (document.querySelector('[role="dialog"]')) return;
       const sections = order
@@ -182,7 +186,7 @@ export function Nav() {
           className={`nav-pill ${scrolled || !isHome || open ? "is-scrolled" : ""}`}
           aria-label="Main navigation"
         >
-          <Link href="/" onClick={onLogoClick} className="group -my-1 flex shrink-0 items-center gap-2.5 py-1 pr-1" aria-label="Sohan Basa — home">
+          <Link href="/" onClick={onLogoClick} className="group -my-1 flex shrink-0 items-center gap-2.5 py-1 pr-1">
             <span className="relative grid h-9 w-9 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.05] font-display text-[1.05rem] font-bold leading-none text-ivory transition-colors group-hover:border-matrix-green/70">
               SB
               <span className="absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-matrix-amber shadow-[0_0_10px_#ffaa00]" />
@@ -190,6 +194,7 @@ export function Nav() {
             <span className="hidden font-display text-[0.92rem] font-medium tracking-tight text-ivory sm:inline">
               Sohan Basa
             </span>
+            <span className="sr-only">— home</span>
           </Link>
 
           <ul className="hidden items-center gap-1 md:flex">

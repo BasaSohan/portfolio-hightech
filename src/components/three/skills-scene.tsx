@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { AdaptiveDpr, Html, OrbitControls, Sparkles } from "@react-three/drei";
+import { useMemo, useRef, useState, type RefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { AdaptiveDpr, OrbitControls, Sparkles } from "@react-three/drei";
 import { a, useSpring } from "@react-spring/three";
 import * as THREE from "three";
 import type { SkillCategory } from "@/data/skills";
@@ -21,6 +21,8 @@ interface SceneProps {
   onReady?: () => void;
   /** Pause the render loop while the stage is scrolled out of view. */
   active?: boolean;
+  /** DOM overlay container that receives projected cluster labels. */
+  labelsRef?: RefObject<HTMLDivElement | null>;
 }
 
 const noRaycast = () => null;
@@ -309,29 +311,55 @@ function Hub({
         )}
       </group>
 
-      {/* One label at a time keeps the map calm. The overlay stays mounted and
-          only fades, because mounting or unmounting Html mid-render warns in React. */}
-      <Html
-        position={[0, 0.46, 0]}
-        center
-        distanceFactor={9}
-        zIndexRange={[20, 0]}
-        style={{ pointerEvents: "none" }}
-      >
-        <span
-          className="skill3d-label"
-          data-active={active || hovered}
-          style={{
-            opacity: active || hovered ? 1 : 0,
-            transition: "opacity 0.25s ease",
-            ...(active ? { borderColor: `${category.color}aa` } : null),
-          }}
-        >
-          {category.short}
-        </span>
-      </Html>
     </group>
   );
+}
+
+/** Projects hub labels into a single DOM overlay outside the R3F root. */
+function HubLabels({
+  categories,
+  positions,
+  activeId,
+  hoveredHub,
+  labelsRef,
+}: {
+  categories: SkillCategory[];
+  positions: THREE.Vector3[];
+  activeId: string;
+  hoveredHub: string | null;
+  labelsRef?: RefObject<HTMLDivElement | null>;
+}) {
+  const { camera, size } = useThree();
+  const projected = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame((state) => {
+    const container = labelsRef?.current;
+    if (!container) return;
+    const nodes = container.children;
+    if (nodes.length !== categories.length) return;
+    camera.updateMatrixWorld();
+    const bob = Math.sin(state.clock.elapsedTime * 0.45) * 0.07;
+    categories.forEach((cat, i) => {
+      const el = nodes[i] as HTMLElement;
+      projected.copy(positions[i]);
+      projected.y += 0.46 + bob;
+      projected.project(camera);
+      const x = (projected.x * 0.5 + 0.5) * size.width;
+      const y = (-projected.y * 0.5 + 0.5) * size.height;
+      const offscreen = projected.z > 1 || projected.z < -1;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+      el.style.visibility = offscreen ? "hidden" : "visible";
+      const stateName =
+        activeId === cat.id ? "active" : hoveredHub === cat.id ? "hover" : "idle";
+      if (el.dataset.state !== stateName) {
+        el.dataset.state = stateName;
+        el.dataset.active = String(stateName !== "idle");
+        el.style.borderColor = stateName === "active" ? `${cat.color}aa` : "";
+      }
+    });
+  });
+
+  return null;
 }
 
 function Core() {
@@ -382,6 +410,7 @@ function World({
   activeId,
   onSelect,
   onHoverSkill,
+  labelsRef,
 }: Omit<SceneProps, "onReady">) {
   const world = useRef<THREE.Group>(null);
   const [hoveredHub, setHoveredHub] = useState<string | null>(null);
@@ -438,6 +467,14 @@ function World({
           }}
         />
       ))}
+
+      <HubLabels
+        categories={categories}
+        positions={positions}
+        activeId={activeId}
+        hoveredHub={hoveredHub}
+        labelsRef={labelsRef}
+      />
     </group>
   );
 }
@@ -449,6 +486,7 @@ export default function SkillsScene({
   onHoverSkill,
   onReady,
   active = true,
+  labelsRef,
 }: SceneProps) {
   // Level of detail: a very dense category turns off free orbit so the map
   // keeps a steady, readable slow rotation instead.
@@ -470,6 +508,7 @@ export default function SkillsScene({
         activeId={activeId}
         onSelect={onSelect}
         onHoverSkill={onHoverSkill}
+        labelsRef={labelsRef}
       />
       <Sparkles count={54} scale={[9.5, 6, 7]} size={1.7} speed={0.2} opacity={0.3} color="#00ff41" />
       <Sparkles count={26} scale={[9.5, 6, 7]} size={1.4} speed={0.15} opacity={0.24} color="#ffaa00" />

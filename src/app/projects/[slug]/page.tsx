@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Circle,
+  FileCode2,
   Images,
   Layers,
   Lightbulb,
@@ -25,6 +26,8 @@ import { ArchitectureDiagram } from "@/components/case-study/architecture-diagra
 import { CountUp } from "@/components/case-study/count-up";
 import { ReadingProgress } from "@/components/case-study/reading-progress";
 import { CaseStudyToc, type TocItem } from "@/components/case-study/toc";
+import { CodeViewer } from "@/components/case-study/code-viewer";
+import { snippets } from "@/data/snippets";
 import { GithubIcon } from "@/components/brand-icons";
 
 export function generateStaticParams() {
@@ -61,7 +64,7 @@ function SectionHead({
 }) {
   return (
     <div className="mb-6 flex items-center gap-3">
-      <span className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-matrix-blue">{index}</span>
+      <span className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-[#5596ff]">{index}</span>
       <span className="h-px w-6 bg-ivory/20" aria-hidden="true" />
       {icon}
       <h2 className="font-display text-[1.8rem] font-bold leading-none tracking-[-0.03em] sm:text-[2.2rem]">{title}</h2>
@@ -83,6 +86,14 @@ export default async function ProjectPage({
   const index = projects.findIndex((p) => p.slug === slug);
   const next = projects[(index + 1) % projects.length];
 
+  const hasGallery = !!cs && cs.gallery.length > 0;
+  const hasSnippet = !!snippets[slug];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  let sectionNo = 10;
+  const galleryIndex = hasGallery ? pad(++sectionNo) : null;
+  const sourceIndex = hasSnippet ? pad(++sectionNo) : null;
+  const linksIndex = pad(++sectionNo);
+
   const toc: TocItem[] = [
     { id: "overview", label: "Overview", index: "01" },
     { id: "problem", label: "Problem statement", index: "02" },
@@ -94,8 +105,9 @@ export default async function ProjectPage({
     { id: "features", label: "Key features", index: "08" },
     { id: "challenges", label: "Challenges & solutions", index: "09" },
     { id: "results", label: "Results & outcomes", index: "10" },
-    ...(cs && cs.gallery.length > 0 ? [{ id: "gallery", label: "Gallery", index: "11" }] : []),
-    { id: "links", label: "Links", index: cs && cs.gallery.length > 0 ? "12" : "11" },
+    ...(galleryIndex ? [{ id: "gallery", label: "Gallery", index: galleryIndex }] : []),
+    ...(sourceIndex ? [{ id: "source", label: "Source excerpt", index: sourceIndex }] : []),
+    { id: "links", label: "Links", index: linksIndex },
   ];
 
   return (
@@ -371,10 +383,10 @@ export default async function ProjectPage({
                 </p>
               </section>
 
-              {/* 11 Gallery */}
-              {cs && cs.gallery.length > 0 && (
+              {/* Gallery */}
+              {cs && galleryIndex && (
                 <section id="gallery" className="scroll-mt-28">
-                  <SectionHead index="11" title="Evaluation gallery" icon={<Images size={16} className="text-matrix-blue" />} />
+                  <SectionHead index={galleryIndex} title="Evaluation gallery" icon={<Images size={16} className="text-matrix-blue" />} />
                   <div className="grid gap-5 sm:grid-cols-2">
                     {cs.gallery.map((g, i) => (
                       <Reveal key={g.src} delay={(i % 2) * 0.05}>
@@ -399,9 +411,25 @@ export default async function ProjectPage({
                 </section>
               )}
 
-              {/* 12 Links */}
+              {/* Source excerpt */}
+              {sourceIndex && (
+                <section id="source" className="scroll-mt-28">
+                  <SectionHead
+                    index={sourceIndex}
+                    title="Source excerpt"
+                    icon={<FileCode2 size={17} className="text-matrix-blue" />}
+                  />
+                  <p className="mb-6 max-w-3xl text-[0.98rem] leading-relaxed text-muted">
+                    A real function from the repository, read straight from the source. Copy it or open the
+                    project in CodeSandbox to explore the rest of the codebase.
+                  </p>
+                  <CodeViewer slug={slug} title={project.title} />
+                </section>
+              )}
+
+              {/* Links */}
               <section id="links" className="scroll-mt-28">
-                <SectionHead index={cs && cs.gallery.length > 0 ? "12" : "11"} title="Code, demo & next steps" />
+                <SectionHead index={linksIndex} title="Code, demo & next steps" />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <a
                     href={project.github}

@@ -160,7 +160,7 @@ export function ArchitectureDiagram({ layers, accent }: { layers: ArchLayer[]; a
                   <span className="arch-node-index" style={{ color: accent }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <h4 className="arch-node-title">{layer.title}</h4>
+                  <h3 className="arch-node-title">{layer.title}</h3>
                 </div>
                 {layer.note && <div className="arch-node-note">{layer.note}</div>}
                 <ul className="arch-node-items">

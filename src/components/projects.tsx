@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
   ArrowUpRight,
@@ -15,11 +16,9 @@ import {
   ExternalLink,
   GitBranch,
   Layers3,
-  Pause,
-  Play,
   Terminal,
 } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { moreProjects, projects, type Project } from "@/data/content";
 import { caseStudies, trackLabel, type Track } from "@/data/case-studies";
 import { Reveal, SectionHeading } from "@/components/reveal";
@@ -29,6 +28,7 @@ import { SharedCoverLink } from "@/components/motion/shared-cover-link";
 import { RepoStats } from "@/components/repo-stats";
 import { TerminalModal } from "@/components/terminal-modal";
 import { EASE_OUT } from "@/lib/motion";
+import { inViewportBand } from "@/lib/viewport";
 
 const filters: ("All" | Track)[] = ["All", "AI & ML", "Data Analytics", "Full-Stack"];
 
@@ -252,31 +252,158 @@ function ProjectCarousel({
   onViewCode: (project: Project) => void;
 }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hovering, setHovering] = useState(false);
+  const [pinEnabled, setPinEnabled] = useState(false);
   const reduced = useReducedMotion();
   const count = items.length;
   const safe = Math.min(index, Math.max(0, count - 1));
 
-  // Auto-advance every 8 seconds. Hover, focus, reduced motion or an explicit
-  // pause stops it; Space toggles the pause.
+  const regionRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const scaleRef = useRef<HTMLDivElement>(null);
+  const programmaticRef = useRef<number | null>(null);
+  const programmaticTimerRef = useRef<number | null>(null);
+
+  // Subtle pointer parallax: the stage tilts a couple of degrees toward the
+  // cursor and eases back on leave. Touch and reduced-motion users get none.
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const spring = { stiffness: 150, damping: 22, mass: 0.5 };
+  const rotateY = useSpring(useTransform(pointerX, [-1, 1], [-2.2, 2.2]), spring);
+  const rotateX = useSpring(useTransform(pointerY, [-1, 1], [1.8, -1.8]), spring);
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (reduced || event.pointerType === "touch") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pointerX.set(((event.clientX - rect.left) / rect.width) * 2 - 1);
+    pointerY.set(((event.clientY - rect.top) / rect.height) * 2 - 1);
+  };
+
+  const onPointerLeave = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
+  // Desktop scroll-pin: the projects section locks to the viewport while the
+  // page scroll walks through the cards, then releases to normal scroll.
   useEffect(() => {
-    if (reduced || paused || hovering || count < 2) return;
-    const timer = window.setInterval(() => {
-      setIndex((previous) => (previous + 1) % count);
-    }, 8000);
-    return () => window.clearInterval(timer);
-  }, [reduced, paused, hovering, count]);
+    const mq = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const update = () => setPinEnabled(mq.matches && count > 1);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [count]);
+
+  // Scale the pinned carousel down on shorter laptop displays so the whole
+  // card and its controls stay inside the viewport.
+  useEffect(() => {
+    if (!pinEnabled) return;
+    const pin = pinRef.current;
+    const inner = scaleRef.current;
+    if (!pin || !inner) return;
+    const updateScale = () => {
+      const styles = window.getComputedStyle(pin);
+      const padTop = parseFloat(styles.paddingTop) || 0;
+      const padBottom = parseFloat(styles.paddingBottom) || 0;
+      const available = pin.clientHeight - padTop - padBottom;
+      const natural = inner.offsetHeight;
+      if (available <= 0 || natural <= 0) return;
+      const scale = Math.min(1, available / natural);
+      inner.style.setProperty("--pj-scale", scale.toFixed(3));
+    };
+    updateScale();
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(pin);
+    observer.observe(inner);
+    window.addEventListener("resize", updateScale);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateScale);
+      inner.style.removeProperty("--pj-scale");
+    };
+  }, [pinEnabled, count]);
+
+  // Map scroll progress through the sticky region to the active card.
+  useEffect(() => {
+    if (!pinEnabled || count < 2) return;
+    const region = regionRef.current;
+    const pin = pinRef.current;
+    if (!region || !pin) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const extra = region.offsetHeight - pin.offsetHeight;
+      if (extra <= 1) return;
+      const rect = region.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -rect.top / extra));
+      const next = Math.min(count - 1, Math.floor(progress * count));
+      if (programmaticRef.current !== null) {
+        if (next === programmaticRef.current) programmaticRef.current = null;
+        return;
+      }
+      setIndex((previous) => (previous === next ? previous : next));
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [pinEnabled, count]);
+
+  useEffect(() => {
+    return () => {
+      if (programmaticTimerRef.current) window.clearTimeout(programmaticTimerRef.current);
+    };
+  }, []);
+
+  const moveTo = useCallback(
+    (nextIndex: number) => {
+      if (count === 0) return;
+      const clamped = Math.min(count - 1, Math.max(0, nextIndex));
+      setIndex(clamped);
+      if (!pinEnabled) return;
+      const region = regionRef.current;
+      const pin = pinRef.current;
+      if (!region || !pin) return;
+      const extra = region.offsetHeight - pin.offsetHeight;
+      if (extra <= 1) return;
+      const regionTop = window.scrollY + region.getBoundingClientRect().top;
+      const targetY = Math.round(regionTop + ((clamped + 0.5) / count) * extra);
+      programmaticRef.current = clamped;
+      if (programmaticTimerRef.current) window.clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = window.setTimeout(() => {
+        programmaticRef.current = null;
+      }, 1000);
+      window.dispatchEvent(
+        new CustomEvent("sb-scroll-to-y", { detail: { top: targetY, duration: 0.55 } }),
+      );
+    },
+    [count, pinEnabled],
+  );
 
   const go = useCallback(
     (direction: number) => {
-      setIndex((previous) => {
-        const base = Math.min(previous, Math.max(0, count - 1));
-        return (base + direction + count) % count;
-      });
+      const next = Math.min(count - 1, Math.max(0, safe + direction));
+      if (next === safe) return;
+      moveTo(next);
       if (typeof navigator.vibrate === "function") navigator.vibrate(8);
     },
-    [count],
+    [count, moveTo, safe],
+  );
+
+  const goToIndex = useCallback(
+    (nextIndex: number) => {
+      if (nextIndex === safe) return;
+      moveTo(nextIndex);
+      if (typeof navigator.vibrate === "function") navigator.vibrate(8);
+    },
+    [moveTo, safe],
   );
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -288,12 +415,35 @@ function ProjectCarousel({
       event.preventDefault();
       event.stopPropagation();
       go(1);
-    } else if (event.key === " ") {
-      event.preventDefault();
-      event.stopPropagation();
-      setPaused((value) => !value);
     }
   };
+
+  // While the carousel is in its pinned viewport band, left/right arrows drive
+  // the carousel even when it does not hold keyboard focus. Nav defers arrow
+  // keys to the arrow-owned widget in view, so this keeps them functional.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.documentElement.dataset.code === "1") return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (!inViewportBand(regionRef.current)) return;
+      event.preventDefault();
+      go(event.key === "ArrowRight" ? 1 : -1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go]);
 
   if (count === 0) {
     return (
@@ -305,91 +455,90 @@ function ProjectCarousel({
 
   return (
     <div
-      data-arrow-owner="projects"
-      data-carousel
-      tabIndex={0}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Featured projects. Use left and right arrow keys to change project; Space pauses auto-play."
-      onKeyDown={onKeyDown}
-      onPointerEnter={() => setHovering(true)}
-      onPointerLeave={() => setHovering(false)}
-      onFocus={() => setHovering(true)}
-      onBlur={() => setHovering(false)}
-      className="rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-matrix-green/70 focus-visible:ring-offset-4 focus-visible:ring-offset-graphite"
+      ref={regionRef}
+      className={`pj-region ${pinEnabled ? "pj-region--pinned" : ""}`}
+      style={
+        pinEnabled
+          ? ({ "--pj-pin-extra": `${(count - 1) * 60}svh` } as CSSProperties)
+          : undefined
+      }
     >
-      <div className="pj-stage">
-        {items.map((project, i) => {
-          let offset = i - safe;
-          if (offset > count / 2) offset -= count;
-          if (offset < -count / 2) offset += count;
-          return (
-            <CarouselSlide
-              key={project.slug}
-              project={project}
-              index={i}
-              total={count}
-              offset={offset}
-              active={offset === 0}
-              onViewCode={onViewCode}
-            />
-          );
-        })}
-      </div>
+      <div ref={pinRef} className={pinEnabled ? "pj-pin" : undefined}>
+        <div ref={scaleRef} className={pinEnabled ? "pj-pin-inner" : undefined}>
+          <div
+            data-arrow-owner="projects"
+            data-carousel
+            tabIndex={0}
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Featured projects. Scroll or use the left and right arrow keys to change project."
+            onKeyDown={onKeyDown}
+            onPointerMove={onPointerMove}
+            onPointerLeave={onPointerLeave}
+            className="rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-matrix-green/70 focus-visible:ring-offset-4 focus-visible:ring-offset-graphite"
+          >
+            <motion.div
+              className="pj-stage"
+              style={{ rotateX, rotateY, transformPerspective: 1800 }}
+            >
+              {items.map((project, i) => (
+                <CarouselSlide
+                  key={project.slug}
+                  project={project}
+                  index={i}
+                  total={count}
+                  offset={i - safe}
+                  active={i === safe}
+                  onViewCode={onViewCode}
+                />
+              ))}
+            </motion.div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            className="carousel-arrow"
-            aria-label="Previous project"
-            disabled={count < 2}
-            onClick={() => go(-1)}
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <button
-            type="button"
-            className="carousel-arrow"
-            aria-label="Next project"
-            disabled={count < 2}
-            onClick={() => go(1)}
-          >
-            <ChevronRight size={18} />
-          </button>
-          <button
-            type="button"
-            className="carousel-arrow"
-            aria-label={paused ? "Resume auto-play" : "Pause auto-play"}
-            aria-pressed={paused}
-            disabled={count < 2}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? <Play size={16} /> : <Pause size={16} />}
-          </button>
-          <span className="ml-2 font-mono text-[0.66rem] tracking-[0.14em] text-dim" aria-live="polite">
-            {String(safe + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-          </span>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  className="carousel-arrow"
+                  aria-label="Previous project"
+                  disabled={count < 2 || safe === 0}
+                  onClick={() => go(-1)}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="carousel-arrow"
+                  aria-label="Next project"
+                  disabled={count < 2 || safe === count - 1}
+                  onClick={() => go(1)}
+                >
+                  <ChevronRight size={18} />
+                </button>
+                <span className="ml-2 font-mono text-[0.66rem] tracking-[0.14em] text-dim" aria-live="polite">
+                  {String(safe + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-0.5" role="group" aria-label="Choose a project">
+                {items.map((p, i) => (
+                  <button
+                    key={p.slug}
+                    type="button"
+                    className="carousel-dot"
+                    aria-label={`Show ${p.title}`}
+                    aria-current={i === safe ? "true" : undefined}
+                    data-active={i === safe}
+                    onClick={() => goToIndex(i)}
+                  />
+                ))}
+              </div>
+
+              <span className="hidden font-mono text-[0.62rem] tracking-[0.12em] text-dim sm:inline">
+                Scroll or ← → to change project
+              </span>
+            </div>
+          </div>
         </div>
-
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Choose a project">
-          {items.map((p, i) => (
-            <button
-              key={p.slug}
-              type="button"
-              className="carousel-dot"
-              style={{ width: i === safe ? 24 : 8 }}
-              aria-label={`Show ${p.title}`}
-              aria-current={i === safe ? "true" : undefined}
-              data-active={i === safe}
-              onClick={() => setIndex(i)}
-            />
-          ))}
-        </div>
-
-        <span className="hidden font-mono text-[0.62rem] tracking-[0.12em] text-dim sm:inline">
-          ← → change project · Space pauses · auto every 8s
-        </span>
       </div>
     </div>
   );
@@ -451,9 +600,7 @@ export function Projects() {
           </div>
         </Reveal>
 
-        <Reveal y={36} scale={0.985}>
-          <ProjectCarousel key={filter} items={visible} onViewCode={setCodeProject} />
-        </Reveal>
+        <ProjectCarousel key={filter} items={visible} onViewCode={setCodeProject} />
 
         <Reveal>
           <div className="mt-20 flex flex-wrap items-end justify-between gap-4 border-t border-ivory/10 pt-10">

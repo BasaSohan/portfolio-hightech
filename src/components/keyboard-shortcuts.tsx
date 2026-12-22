@@ -80,6 +80,12 @@ export function KeyboardShortcuts() {
     const onKey = (event: KeyboardEvent) => {
       if (document.documentElement.dataset.code === "1") return;
 
+      // A modal dialog (terminal code viewer, etc.) owns the keyboard while it
+      // is open. Only the shortcuts and quick-search dialogs rendered here may
+      // keep responding to global keys.
+      const modal = document.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"]');
+      if (modal && !modal.classList.contains("shortcuts-panel")) return;
+
       if (event.key === "Escape") {
         if (searchOpen) {
           setSearchOpen(false);
