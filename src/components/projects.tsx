@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -14,6 +15,8 @@ import {
   ExternalLink,
   GitBranch,
   Layers3,
+  Pause,
+  Play,
   Terminal,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -249,8 +252,21 @@ function ProjectCarousel({
   onViewCode: (project: Project) => void;
 }) {
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const reduced = useReducedMotion();
   const count = items.length;
   const safe = Math.min(index, Math.max(0, count - 1));
+
+  // Auto-advance every 8 seconds. Hover, focus, reduced motion or an explicit
+  // pause stops it; Space toggles the pause.
+  useEffect(() => {
+    if (reduced || paused || hovering || count < 2) return;
+    const timer = window.setInterval(() => {
+      setIndex((previous) => (previous + 1) % count);
+    }, 8000);
+    return () => window.clearInterval(timer);
+  }, [reduced, paused, hovering, count]);
 
   const go = useCallback(
     (direction: number) => {
@@ -272,6 +288,10 @@ function ProjectCarousel({
       event.preventDefault();
       event.stopPropagation();
       go(1);
+    } else if (event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      setPaused((value) => !value);
     }
   };
 
@@ -290,8 +310,12 @@ function ProjectCarousel({
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Featured projects. Use left and right arrow keys to change project."
+      aria-label="Featured projects. Use left and right arrow keys to change project; Space pauses auto-play."
       onKeyDown={onKeyDown}
+      onPointerEnter={() => setHovering(true)}
+      onPointerLeave={() => setHovering(false)}
+      onFocus={() => setHovering(true)}
+      onBlur={() => setHovering(false)}
       className="rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-matrix-green/70 focus-visible:ring-offset-4 focus-visible:ring-offset-graphite"
     >
       <div className="pj-stage">
@@ -333,6 +357,16 @@ function ProjectCarousel({
           >
             <ChevronRight size={18} />
           </button>
+          <button
+            type="button"
+            className="carousel-arrow"
+            aria-label={paused ? "Resume auto-play" : "Pause auto-play"}
+            aria-pressed={paused}
+            disabled={count < 2}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
           <span className="ml-2 font-mono text-[0.66rem] tracking-[0.14em] text-dim" aria-live="polite">
             {String(safe + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
           </span>
@@ -354,7 +388,7 @@ function ProjectCarousel({
         </div>
 
         <span className="hidden font-mono text-[0.62rem] tracking-[0.12em] text-dim sm:inline">
-          Focus here, then use ← → or the buttons
+          ← → change project · Space pauses · auto every 8s
         </span>
       </div>
     </div>

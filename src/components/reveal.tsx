@@ -10,6 +10,7 @@ export function Reveal({
   y = 22,
   scale,
   className,
+  isolate,
 }: {
   children: ReactNode;
   delay?: number;
@@ -17,11 +18,13 @@ export function Reveal({
   /** Optional subtle scale entrance (for cards and covers). */
   scale?: number;
   className?: string;
+  /** Keep this block in its own stacking context above decorative layers. */
+  isolate?: boolean;
 }) {
   const reduced = useReducedMotion();
   return (
     <motion.div
-      className={className}
+      className={`${isolate ? "relative isolate z-10 " : ""}${className ?? ""}`}
       initial={reduced ? false : { opacity: 0, y, ...(scale !== undefined ? { scale } : {}) }}
       whileInView={reduced ? undefined : { opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-70px 0px" }}

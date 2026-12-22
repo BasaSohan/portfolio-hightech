@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Terminal, X } from "lucide-react";
+import { Check, Copy, Terminal, X } from "lucide-react";
 import type { Project } from "@/data/content";
 import { caseStudies } from "@/data/case-studies";
 import { snippets } from "@/data/snippets";
@@ -17,6 +17,7 @@ export function TerminalModal({ project, onClose }: { project: Project; onClose:
   const study = caseStudies[project.slug];
   const closeRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const full = useMemo(() => {
     const repoName = project.github.split("/").filter(Boolean).pop() ?? project.slug;
@@ -76,6 +77,17 @@ export function TerminalModal({ project, onClose }: { project: Project; onClose:
     return () => cancelAnimationFrame(frame);
   }, [full]);
 
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(full);
+      setCopied(true);
+      if (typeof navigator.vibrate === "function") navigator.vibrate(8);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      /* clipboard blocked: ignore */
+    }
+  };
+
   if (!mounted) return null;
 
   return createPortal(
@@ -87,6 +99,14 @@ export function TerminalModal({ project, onClose }: { project: Project; onClose:
             {project.title}
           </span>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={copy}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ivory/12 px-3 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-ivory/75 transition-colors hover:border-matrix-green/60 hover:text-matrix-green"
+            >
+              {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+              {copied ? "Copied" : "Copy"}
+            </button>
             <span className="hidden font-mono text-[0.6rem] uppercase tracking-[0.14em] text-ivory/40 sm:inline">
               Esc to close
             </span>

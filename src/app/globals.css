@@ -55,6 +55,16 @@
   --radius-panel: 28px;
 }
 
+/* @theme inline does not emit tokens that no utility uses, so plain CSS rules
+   need real runtime values for the gradients. */
+:root {
+  --gradient-primary: linear-gradient(90deg, #00ff41, #ffaa00);
+  --gradient-secondary: linear-gradient(90deg, #00ff41, #0055ff);
+  --gradient-cyber: linear-gradient(90deg, #00ff41, #0055ff, #ffaa00);
+  --gradient-cool: linear-gradient(90deg, #00ff41, #0055ff);
+  --gradient-hot: linear-gradient(90deg, #ffaa00, #ff006e);
+}
+
 @layer base {
   * {
     border-color: rgba(255, 255, 255, 0.1);

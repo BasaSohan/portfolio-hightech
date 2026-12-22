@@ -34,11 +34,11 @@ const siteUrl = "https://sohanbasa.github.io";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Sohan Basa — Data Analytics · AI/ML · Software Development",
+    default: "Sohan Basa — Data Analytics • AI/ML • Software Development",
     template: "%s | Sohan Basa",
   },
   description:
-    "Portfolio of Sohan Basa — B.Tech CSE student at KMIT building data analytics, AI/ML and full-stack software projects with Python, Java, Spring Boot and React.",
+    "Portfolio of Sohan Basa — B.Tech CSE student at KMIT building data analytics, AI/ML and full-stack software projects.",
   keywords: [
     "Sohan Basa",
     "Data Analytics",
@@ -52,9 +52,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Sohan Basa", url: "https://github.com/BasaSohan" }],
   openGraph: {
-    title: "Sohan Basa — Data Analytics · AI/ML · Software Development",
+    title: "Sohan Basa — Data Analytics • AI/ML • Software Development",
     description:
-      "B.Tech CSE student at KMIT. Data analytics, AI/ML and full-stack engineering projects with measured results.",
+      "Portfolio of Sohan Basa — B.Tech CSE student at KMIT building data analytics, AI/ML and full-stack software projects.",
     url: siteUrl,
     siteName: "Sohan Basa Portfolio",
     locale: "en_US",
@@ -64,15 +64,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Sohan Basa — Data Analytics, AI/ML and Software Development",
+        alt: "Portfolio",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sohan Basa — Data Analytics · AI/ML · Software Development",
+    title: "Sohan Basa — Data Analytics • AI/ML • Software Development",
     description:
-      "B.Tech CSE student at KMIT. Data analytics, AI/ML and full-stack engineering projects with measured results.",
+      "Portfolio of Sohan Basa — B.Tech CSE student at KMIT building data analytics, AI/ML and full-stack software projects.",
     images: ["/og-image.png"],
   }
 };

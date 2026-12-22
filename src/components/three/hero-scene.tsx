@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AdaptiveDpr, AdaptiveEvents, ContactShadows, Environment, Float, Lightformer } from "@react-three/drei";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
+import { AdaptiveDpr, AdaptiveEvents, ContactShadows, Environment, Float, Lightformer, Stars } from "@react-three/drei";
 import { useMotionValue, type MotionValue } from "framer-motion";
 import * as THREE from "three";
 
@@ -347,6 +346,52 @@ function DataField({
   );
 }
 
+/** One slow hue-cycling point light adds chromatic movement to the metal. */
+function HueLight() {
+  const light = useRef<THREE.PointLight>(null);
+  useFrame((state) => {
+    if (light.current) {
+      light.current.color.setHSL((state.clock.elapsedTime * 0.035) % 1, 0.78, 0.56);
+    }
+  });
+  return <pointLight ref={light} position={[0, 2.7, 2.4]} intensity={0.85} distance={10} />;
+}
+
+/** Three larger solids orbit outside the lattice at different speeds. */
+function OrbitingShapes() {
+  const group = useRef<THREE.Group>(null);
+  const a = useRef<THREE.Mesh>(null);
+  const b = useRef<THREE.Mesh>(null);
+  const c = useRef<THREE.Mesh>(null);
+
+  useFrame((state, delta) => {
+    if (group.current) group.current.rotation.y += Math.min(delta, 0.05) * 0.16;
+    if (a.current) {
+      a.current.rotation.x += Math.min(delta, 0.05) * 0.6;
+      a.current.rotation.y += Math.min(delta, 0.05) * 0.4;
+    }
+    if (b.current) b.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.4) * 0.8;
+    if (c.current) c.current.rotation.y -= Math.min(delta, 0.05) * 0.5;
+  });
+
+  return (
+    <group ref={group}>
+      <mesh ref={a} position={[2.75, 0.7, -0.8]} raycast={() => null}>
+        <tetrahedronGeometry args={[0.2, 0]} />
+        <meshStandardMaterial color={GREEN} metalness={0.9} roughness={0.18} emissive={GREEN} emissiveIntensity={0.35} />
+      </mesh>
+      <mesh ref={b} position={[-2.6, -1.2, -0.6]} raycast={() => null}>
+        <dodecahedronGeometry args={[0.16, 0]} />
+        <meshStandardMaterial color={BLUE} metalness={0.95} roughness={0.16} emissive={BLUE} emissiveIntensity={0.4} />
+      </mesh>
+      <mesh ref={c} position={[0.9, 2.5, -1.4]} raycast={() => null}>
+        <icosahedronGeometry args={[0.13, 0]} />
+        <meshStandardMaterial color={AMBER} metalness={0.85} roughness={0.2} emissive={AMBER} emissiveIntensity={0.45} />
+      </mesh>
+    </group>
+  );
+}
+
 /** Additive sprites + point lights: volumetric glow that lives in WebGL. */
 function VolumetricGlow() {
   const texture = useMemo(() => {
@@ -414,8 +459,18 @@ export default function HeroScene({
       pointerX.set((event.clientX / window.innerWidth) * 2 - 1);
       pointerY.set(-((event.clientY / window.innerHeight) * 2 - 1));
     };
+    const onTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      pointerX.set((touch.clientX / window.innerWidth) * 2 - 1);
+      pointerY.set(-((touch.clientY / window.innerHeight) * 2 - 1));
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchmove", onTouch);
+    };
   }, [pointerX, pointerY]);
 
   return (
@@ -445,6 +500,9 @@ export default function HeroScene({
         <Lightformer form="circle" intensity={2.4} color={AMBER} position={[5, 3, -5]} scale={2.2} />
       </Environment>
 
+      <Stars radius={62} depth={44} count={3000} factor={3.4} saturation={0.15} fade speed={0.55} />
+      <HueLight />
+      <OrbitingShapes />
       <VolumetricGlow />
       <SignalCore pointerX={pointerX} pointerY={pointerY} />
       <DataField progress={progress} pointerX={pointerX} pointerY={pointerY} />
@@ -462,10 +520,10 @@ export default function HeroScene({
       {/* Sparse atmospheric dust */}
       <SphereDust />
 
-      {/* Bloom post-processing: subtle glow on the emissive nodes and rings. */}
-      <EffectComposer multisampling={0} enableNormalPass={false}>
-        <Bloom intensity={0.4} luminanceThreshold={0.55} luminanceSmoothing={0.25} mipmapBlur />
-      </EffectComposer>
+      {/* Bloom/Vignette post-processing is omitted: its composer writes an
+          opaque render target, which adds a visible rectangle over the hero
+          CSS backdrop. The additive sprites and emissive materials give the
+          glow while the canvas keeps a clean alpha edge. */}
     </Canvas>
   );
 }

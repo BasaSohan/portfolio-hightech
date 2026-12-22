@@ -19,6 +19,19 @@ export const STAGGER = {
   loose: 0.1,
 } as const;
 
+/** One wide stagger step for hero and showcase sequences. */
+export const STAGGER_STEP = 0.15;
+
+/** Shared transition factory: one curve, optional delay. */
+export const TRANSITION = (delay = 0) => ({
+  duration: 0.8,
+  ease: EASE_OUT,
+  delay,
+});
+
+/** Slow hue rotation for accent lights and decorative gradients. */
+export const COLOR_SHIFT = (t: number) => `hsl(${(t * 137.5) % 360}, 80%, 55%)`;
+
 /** True when the user asks for reduced motion. Safe on the server. */
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined") return false;
