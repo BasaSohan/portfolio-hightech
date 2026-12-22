@@ -147,11 +147,22 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       lenis.scrollTo(0, { duration: 1.1 });
     };
 
+    // Keyboard section navigation (arrow keys in Nav) shares the Lenis easing.
+    const onScrollTo = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      event.preventDefault();
+      lenis.scrollTo(el, { offset: -76, duration: 1.1 });
+    };
+
     document.addEventListener("click", onClick);
     window.addEventListener("sb-scroll-top", onScrollTop);
+    window.addEventListener("sb-scroll-to", onScrollTo);
     return () => {
       document.removeEventListener("click", onClick);
       window.removeEventListener("sb-scroll-top", onScrollTop);
+      window.removeEventListener("sb-scroll-to", onScrollTo);
       gsap.ticker.remove(onTick);
       lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();

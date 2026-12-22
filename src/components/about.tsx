@@ -17,7 +17,7 @@ export function About() {
           <SectionHeading
             id="about-title"
             tone="light"
-            index="01"
+            index="02"
             eyebrow="About"
             title="Engineering with evidence, not guesswork."
           />

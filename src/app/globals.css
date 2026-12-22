@@ -20,6 +20,12 @@
   /* Gradient system: primary (green to amber), secondary (green to blue). */
   --gradient-primary: linear-gradient(90deg, #00ff41, #ffaa00);
   --gradient-secondary: linear-gradient(90deg, #00ff41, #0055ff);
+  --gradient-cyber: linear-gradient(90deg, #00ff41, #0055ff, #ffaa00);
+  --gradient-hot: linear-gradient(90deg, #ffaa00, #ff006e);
+  /* Short palette aliases: cobalt = neon green, cobalt-soft = matrix blue, lime = amber. */
+  --color-cobalt: #00ff41;
+  --color-cobalt-soft: #0055ff;
+  --color-lime: #ffaa00;
   --color-slate: #9298a3;
 
   /* Light editorial surfaces */
@@ -268,7 +274,7 @@
   bottom: -1px;
   height: 2px;
   border-radius: 2px;
-  background: var(--gradient-primary);
+  background: var(--gradient-cool);
   box-shadow: 0 0 14px rgba(0, 255, 65, 0.5);
 }
 
@@ -279,7 +285,7 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: var(--gradient-primary);
+  background: var(--gradient-cyber);
   transform-origin: 0 50%;
   transform: scaleX(0);
   opacity: 0;
@@ -297,17 +303,17 @@
   height: 44px;
   padding-inline: 1.05rem;
   border-radius: 999px;
-  background: var(--color-matrix-green);
+  background: var(--gradient-cool);
   color: #0b0d10;
   font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: background 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  transition: filter 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
   box-shadow: 0 10px 28px -14px rgba(0, 255, 65, 0.65);
 }
 .nav-resume:hover {
-  background: #33ff67;
+  filter: brightness(1.12);
   transform: translateY(-1px);
 }
 
@@ -381,15 +387,15 @@
 
 .btn-primary {
   position: relative;
-  /* Dark ink on neon green keeps contrast above 10:1. */
+  /* System gradient: neon green to matrix blue, with dark ink for contrast. */
   color: #0b0d10;
-  background: var(--color-matrix-green);
+  background: var(--gradient-cool);
   box-shadow: 0 14px 38px -16px rgba(0, 255, 65, 0.65);
   font-weight: 600;
 }
 .btn-primary:hover {
-  background: #33ff67;
   color: #0b0d10;
+  filter: brightness(1.12);
   box-shadow: 0 18px 44px -14px rgba(0, 255, 65, 0.75);
 }
 
@@ -717,7 +723,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(140deg, rgba(0, 255, 65, 0.55), transparent 35%, transparent 65%, rgba(0, 85, 255, 0.45));
+  background: linear-gradient(140deg, var(--card-accent, #00ff41), transparent 38%, transparent 64%, rgba(0, 85, 255, 0.5));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
@@ -1112,28 +1118,73 @@
   opacity: 0;
 }
 .cursor-dot {
-  width: 5px;
-  height: 5px;
-  background: #ffaa00;
-  margin: -2.5px 0 0 -2.5px;
+  display: none;
 }
 .cursor-ring {
+  width: 42px;
+  height: 42px;
+  margin: -21px 0 0 -21px;
+  border-radius: 999px;
+  background: conic-gradient(from 0deg, rgba(0, 255, 65, 0.72), rgba(0, 85, 255, 0.55), rgba(255, 170, 0, 0.62), rgba(0, 255, 65, 0.72));
+  filter: blur(7px) saturate(1.35);
+  transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease, border-radius 0.25s ease, filter 0.25s ease, background 0.25s ease;
+}
+/* Shape follows the element under the pointer: link, text, grab, crosshair. */
+.cursor-ring[data-shape="pointer"] {
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  filter: blur(9px) saturate(1.6);
+}
+.cursor-ring[data-shape="text"] {
+  width: 12px;
+  height: 46px;
+  margin: -23px 0 0 -6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(0, 255, 65, 0.95), rgba(255, 170, 0, 0.85));
+  filter: blur(1.5px) saturate(1.2);
+}
+.cursor-ring[data-shape="grab"] {
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  background: conic-gradient(from 0deg, rgba(0, 85, 255, 0.72), rgba(0, 255, 65, 0.55), rgba(0, 85, 255, 0.72));
+}
+.cursor-ring[data-shape="grabbing"] {
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  background: conic-gradient(from 0deg, rgba(255, 170, 0, 0.85), rgba(0, 255, 65, 0.6), rgba(255, 170, 0, 0.85));
+  filter: blur(4px) saturate(1.5);
+}
+.cursor-ring[data-shape="crosshair"] {
   width: 34px;
   height: 34px;
   margin: -17px 0 0 -17px;
-  border: 1px solid rgba(0, 255, 65, 0.55);
-  transition: width 0.25s ease, height 0.25s ease, margin 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+  border: 1px solid rgba(0, 255, 65, 0.85);
+  background: transparent;
+  box-shadow: 0 0 14px rgba(0, 255, 65, 0.35), inset 0 0 8px rgba(0, 85, 255, 0.35);
+  filter: none;
 }
-.cursor-ring[data-hover="true"] {
-  width: 60px;
-  height: 60px;
-  margin: -30px 0 0 -30px;
-  background: rgba(0, 255, 65, 0.12);
-  border-color: rgba(0, 255, 65, 0.85);
+.cursor-ring[data-shape="crosshair"]::before,
+.cursor-ring[data-shape="crosshair"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgba(0, 255, 65, 0.9);
+  transform: translate(-50%, -50%);
+}
+.cursor-ring[data-shape="crosshair"]::before {
+  width: 48px;
+  height: 1px;
+}
+.cursor-ring[data-shape="crosshair"]::after {
+  width: 1px;
+  height: 48px;
 }
 .cursor-ring[data-pressed="true"] {
-  background: rgba(255, 170, 0, 0.16);
-  border-color: rgba(255, 170, 0, 0.85);
+  filter: blur(4px) saturate(1.8) brightness(1.2);
 }
 @media (pointer: coarse), (hover: none) {
   .cursor-dot,
@@ -1734,6 +1785,197 @@ html[data-focus="1"] *::after {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: #f2f0e8;
+}
+
+/* ---------- Gradient utilities ---------- */
+
+.gradient-cyber {
+  background: linear-gradient(90deg, #00ff41, #0055ff, #ffaa00);
+}
+.gradient-cool {
+  background: linear-gradient(90deg, #00ff41, #0055ff);
+}
+.gradient-hot {
+  background: linear-gradient(90deg, #ffaa00, #ff006e);
+}
+
+/* Static CSS glows fade out when the WebGL volumetric lights are visible. */
+.hero-glow {
+  transition: opacity 1.2s ease;
+}
+.hero-glow.is-3d {
+  opacity: 0;
+}
+
+/* ---------- Project carousel (3D coverflow) ---------- */
+
+.pj-stage {
+  position: relative;
+  display: grid;
+  perspective: 1800px;
+}
+.pj-slide {
+  grid-area: 1 / 1;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  border-color: color-mix(in srgb, var(--card-accent, #00ff41) 26%, transparent);
+  background-image: linear-gradient(165deg, color-mix(in srgb, var(--card-accent, #00ff41) 9%, transparent), transparent 55%);
+}
+.pj-slide::before {
+  background: linear-gradient(140deg, var(--card-accent, #00ff41), transparent 38%, transparent 64%, rgba(0, 85, 255, 0.5));
+}
+.pj-slide[data-active="true"] {
+  z-index: 4;
+  box-shadow: 0 44px 110px -56px color-mix(in srgb, var(--card-accent, #00ff41) 60%, transparent);
+}
+.pj-slide .pv {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pj-slide:hover .pv {
+  transform: scale(1.04);
+}
+@media (max-width: 1023px) {
+  .pj-slide[data-active="false"] {
+    display: none;
+  }
+}
+.carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 85, 255, 0.55);
+  background: rgba(0, 85, 255, 0.08);
+  color: #f2f0e8;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+}
+.carousel-arrow:hover:not(:disabled) {
+  background: rgba(0, 85, 255, 0.2);
+  border-color: rgba(0, 85, 255, 0.9);
+  transform: translateY(-1px);
+}
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.carousel-dot {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(242, 240, 232, 0.2);
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.carousel-dot[data-active="true"] {
+  background: var(--gradient-cool);
+}
+
+/* ---------- Engineering pipeline ---------- */
+
+.engineering-pipeline {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .engineering-pipeline {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Terminal code viewer ---------- */
+
+.terminal-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(11, 13, 16, 0.82);
+  backdrop-filter: blur(8px);
+}
+.terminal-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 820px;
+  max-height: min(82vh, 720px);
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 255, 65, 0.28);
+  background: #0b0d10;
+  box-shadow: 0 40px 110px -40px rgba(0, 255, 65, 0.28), 0 40px 100px -40px rgba(0, 0, 0, 0.9);
+}
+.terminal-code {
+  margin: 0;
+  padding: 1rem 1.15rem 1.25rem;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.65;
+  color: #d7f5df;
+  white-space: pre;
+  tab-size: 2;
+}
+.terminal-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: #00ff41;
+  animation: caret-blink 0.9s steps(2, start) infinite;
+}
+@keyframes caret-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* ---------- Code Mode (plain source view) ---------- */
+
+.code-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow-y: auto;
+  padding: 2rem 1.25rem 4rem;
+  background: #0b0d10;
+  color: #f2f0e8;
+}
+.code-block {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(242, 240, 232, 0.1);
+  background: #0e1116;
+}
+.code-pre {
+  margin: 0;
+  padding: 1rem 1.1rem 1.15rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.65;
+  color: #d7f5df;
+  white-space: pre;
+  tab-size: 2;
+}
+html[data-code="1"] .cursor-dot,
+html[data-code="1"] .cursor-ring {
+  display: none !important;
+}
+
+/* ---------- Mobile / tablet: no WebGL, 2D fallbacks only ---------- */
+
+@media (max-width: 1023px) {
+  .hero-canvas,
+  .skills-stage-canvas {
+    display: none;
+  }
+  .hero-fallback {
+    display: block !important;
+    opacity: 0.8;
+  }
 }
 
 /* ---------- Reduced motion ---------- */

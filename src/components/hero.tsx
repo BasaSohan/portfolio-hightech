@@ -11,12 +11,41 @@ import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
 import { SceneBoundary, supportsWebGL } from "@/components/three/scene-boundary";
 import { useIntroDone } from "@/components/providers/lenis-provider";
 import { Magnetic } from "@/components/motion/magnetic";
-import { isLowPowerDevice } from "@/lib/motion";
+import { isLowPowerDevice, prefersReducedMotion } from "@/lib/motion";
 import { useFocusMode } from "@/lib/focus-mode";
+import { useCodeMode } from "@/lib/code-mode";
 
 const HeroScene = dynamic(() => import("@/components/three/hero-scene"), {
   ssr: false,
 });
+
+/** Counts a hero stat from 0 with zero padding kept, once the intro is done. */
+function HeroStat({ value, start }: { value: string; start: boolean }) {
+  const [text, setText] = useState(value);
+
+  useEffect(() => {
+    if (!start || prefersReducedMotion()) {
+      setText(value);
+      return;
+    }
+    const target = Number(value);
+    if (!Number.isFinite(target)) return;
+    const pad = value.startsWith("0") ? value.length : 0;
+    const begin = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - begin) / 1400);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = String(Math.round(target * eased));
+      setText(pad ? next.padStart(pad, "0") : next);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [start, value]);
+
+  return <>{text}</>;
+}
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -26,6 +55,7 @@ export function Hero() {
   const [sceneVisible, setSceneVisible] = useState(false);
   const [sceneActive, setSceneActive] = useState(true);
   const [focusMode] = useFocusMode();
+  const [codeMode] = useCodeMode();
   const sceneShell = useRef<HTMLDivElement>(null);
   // 0 → 1 scroll progress shared with the particle field in the 3D scene.
   const fieldProgress = useRef(0);
@@ -47,7 +77,7 @@ export function Hero() {
   // and only on desktop. Tablets and phones keep the light CSS backdrop so the
   // core never sits behind the headline.
   useEffect(() => {
-    if (reduced || focusMode) {
+    if (reduced || focusMode || codeMode) {
       setSceneVisible(false);
       setMountScene(false);
       return;
@@ -87,7 +117,7 @@ export function Hero() {
       if (timeoutId) window.clearTimeout(timeoutId);
       smallScreen.removeEventListener("change", onChange);
     };
-  }, [reduced, focusMode]);
+  }, [reduced, focusMode, codeMode]);
 
   // If the GPU drops the WebGL context, stop the scene and keep the CSS fallback.
   useEffect(() => {
@@ -109,10 +139,14 @@ export function Hero() {
     gsap.registerPlugin(ScrollTrigger);
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".hero-letter", { yPercent: 115, opacity: 0, duration: 0.85, stagger: 0.04 }, 0.1).from(
+      tl.from(
+        ".hero-letter",
+        { scale: 0.5, yPercent: 28, opacity: 0, duration: 0.85, stagger: 0.04, transformOrigin: "50% 80%" },
+        0.1,
+      ).from(
         ".hero-reveal, .hero-role, .hero-cta, .hero-stat",
-        { y: 18, opacity: 0, duration: 0.55, stagger: 0.05 },
-        0.35,
+        { y: 22, opacity: 0, duration: 0.55, stagger: 0.05 },
+        0.4,
       );
 
       // Smooth hand-off into About: content lifts and softens slightly as the hero leaves.
@@ -144,8 +178,9 @@ export function Hero() {
       <div className="hero-fallback" aria-hidden="true" />
       <div className="hero-mobile-art lg:hidden" aria-hidden="true" />
       <div className="hero-mobile-clusters lg:hidden" aria-hidden="true" />
-      <div className="hero-glow hero-glow-green" aria-hidden="true" />
-      <div className="hero-glow hero-glow-blue" aria-hidden="true" />
+      {/* CSS glows hand over to the WebGL volumetric lights when the scene is up. */}
+      <div className={`hero-glow hero-glow-green ${sceneVisible ? "is-3d" : ""}`} aria-hidden="true" />
+      <div className={`hero-glow hero-glow-blue ${sceneVisible ? "is-3d" : ""}`} aria-hidden="true" />
       <div className="bg-grid absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="hero-vignette absolute inset-0" aria-hidden="true" />
 
@@ -163,7 +198,7 @@ export function Hero() {
         {mountScene && (
           <SceneBoundary onError={() => setSceneVisible(false)}>
             <div className="hero-canvas">
-              <HeroScene onReady={handleSceneReady} active={sceneActive && !focusMode} progress={fieldProgress} />
+              <HeroScene onReady={handleSceneReady} active={sceneActive && !focusMode && !codeMode} progress={fieldProgress} />
             </div>
           </SceneBoundary>
         )}
@@ -266,7 +301,9 @@ export function Hero() {
                 key={s.label}
                 className="hero-stat sm:border-l sm:border-ivory/10 sm:pl-5 sm:first:border-l-0 sm:first:pl-0"
               >
-                <div className="stat-num">{s.value}</div>
+                <div className="stat-num">
+                  <HeroStat value={s.value} start={introDone && !reduced} />
+                </div>
                 <div className="mono-label mt-1.5 !text-[0.6rem] text-dim">{s.label}</div>
               </div>
             ))}

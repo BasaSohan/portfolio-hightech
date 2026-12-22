@@ -7,6 +7,7 @@ import { MousePointer2 } from "lucide-react";
 import { skillCategories } from "@/data/skills";
 import { EASE_OUT, isLowPowerDevice } from "@/lib/motion";
 import { useFocusMode } from "@/lib/focus-mode";
+import { useCodeMode } from "@/lib/code-mode";
 import { Reveal, SectionHeading } from "@/components/reveal";
 import { SceneBoundary, supportsWebGL } from "@/components/three/scene-boundary";
 import type { SkillHover } from "@/components/three/skills-scene";
@@ -16,8 +17,51 @@ const SkillsScene = dynamic(() => import("@/components/three/skills-scene"), {
   ssr: false,
 });
 
-export function Skills() {
+/** 2D fallback and progressive-enhancement view when WebGL is off or not ready. */
+function Skills2DFallback({
+  activeId,
+  onSelect,
+}: {
+  activeId: string;
+  onSelect: (id: string) => void;
+}) {
   const reduced = useReducedMotion();
+  return (
+    <div className="skills-2d-grid relative" role="group" aria-label="Skill clusters">
+      {skillCategories.map((cat, i) => {
+        const isActive = cat.id === activeId;
+        return (
+          <motion.button
+            key={cat.id}
+            type="button"
+            className="skills-2d-card"
+            data-active={isActive}
+            aria-pressed={isActive}
+            onClick={() => onSelect(cat.id)}
+            initial={reduced ? false : { opacity: 0, y: 14 }}
+            whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px 0px" }}
+            transition={{ duration: 0.55, delay: i * 0.04, ease: EASE_OUT }}
+            style={isActive ? { borderColor: `${cat.color}66`, background: `${cat.color}12` } : undefined}
+          >
+            <span className="card-top">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ background: cat.color, boxShadow: `0 0 10px ${cat.color}` }}
+                aria-hidden="true"
+              />
+              {cat.name}
+              <span className="card-count">{String(cat.skills.length).padStart(2, "0")}</span>
+            </span>
+            <span className="card-preview">{cat.skills.slice(0, 3).join(" · ")}</span>
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Skills() {
   const [activeId, setActiveId] = useState(skillCategories[0].id);
   const [hover, setHover] = useState<SkillHover | null>(null);
   const [can3d, setCan3d] = useState(false);
@@ -26,6 +70,7 @@ export function Skills() {
   const [sceneReady, setSceneReady] = useState(false);
   const [stageActive, setStageActive] = useState(true);
   const [focusMode] = useFocusMode();
+  const [codeMode] = useCodeMode();
   const stageRef = useRef<HTMLDivElement>(null);
 
   const totalSkills = useMemo(
@@ -90,7 +135,7 @@ export function Skills() {
   // Mount after idle so the rest of the page paints first. Focus mode keeps
   // the readable 2D card list instead of a frozen canvas.
   useEffect(() => {
-    if (!can3d || !inView || focusMode) {
+    if (!can3d || !inView || focusMode || codeMode) {
       setSceneMounted(false);
       setSceneReady(false);
       return;
@@ -115,9 +160,9 @@ export function Skills() {
       if (idleId && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
       if (timeoutId) window.clearTimeout(timeoutId);
     };
-  }, [can3d, inView, focusMode]);
+  }, [can3d, inView, focusMode, codeMode]);
 
-  const show3d = can3d && sceneMounted && sceneReady && !focusMode;
+  const show3d = can3d && sceneMounted && sceneReady && !focusMode && !codeMode;
 
   return (
     <section
@@ -131,7 +176,7 @@ export function Skills() {
           <Reveal>
             <SectionHeading
               id="skills-title"
-              index="02"
+              index="03"
               eyebrow="Technical Skills"
               title="A living map of the stack."
               description="Ten skill clusters connected around the work they come from. Open a cluster to see the technologies inside it. Every technology here appears in a real project or role."
@@ -145,7 +190,7 @@ export function Skills() {
           </Reveal>
         </div>
 
-        <Reveal>
+        <Reveal scale={0.96}>
           <div className="skills-universe">
             {/* category rail (desktop) */}
             <aside className="skills-rail" aria-label="Skill categories">
@@ -209,43 +254,7 @@ export function Skills() {
                 </div>
               )}
 
-              {(!can3d || !sceneReady || focusMode) && (
-                <div className="skills-2d-grid relative" role="group" aria-label="Skill clusters">
-                  {skillCategories.map((cat, i) => {
-                    const isActive = cat.id === active.id;
-                    return (
-                      <motion.button
-                        key={cat.id}
-                        type="button"
-                        className="skills-2d-card"
-                        data-active={isActive}
-                        aria-pressed={isActive}
-                        onClick={() => select(cat.id)}
-                        initial={reduced ? false : { opacity: 0, y: 14 }}
-                        whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: "-40px 0px" }}
-                        transition={{ duration: 0.55, delay: i * 0.04, ease: EASE_OUT }}
-                        style={
-                          isActive
-                            ? { borderColor: `${cat.color}66`, background: `${cat.color}12` }
-                            : undefined
-                        }
-                      >
-                        <span className="card-top">
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ background: cat.color, boxShadow: `0 0 10px ${cat.color}` }}
-                            aria-hidden="true"
-                          />
-                          {cat.name}
-                          <span className="card-count">{String(cat.skills.length).padStart(2, "0")}</span>
-                        </span>
-                        <span className="card-preview">{cat.skills.slice(0, 3).join(" · ")}</span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              )}
+              {!show3d && <Skills2DFallback activeId={active.id} onSelect={select} />}
 
               <div
                 className="skills-hover-chip"

@@ -5,6 +5,7 @@ import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { CustomCursor } from "@/components/providers/custom-cursor";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
+import { CodeMode } from "@/components/code-mode";
 import { Haptics } from "@/components/motion/haptics";
 import { ScrollEffects } from "@/components/motion/scroll-effects";
 
@@ -58,13 +59,22 @@ export const metadata: Metadata = {
     siteName: "Sohan Basa Portfolio",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Sohan Basa — Data Analytics, AI/ML and Software Development",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Sohan Basa — Data Analytics · AI/ML · Software Development",
     description:
       "B.Tech CSE student at KMIT. Data analytics, AI/ML and full-stack engineering projects with measured results.",
-  },
+    images: ["/og-image.png"],
+  }
 };
 
 export const viewport: Viewport = {
@@ -91,6 +101,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
         <CustomCursor />
         <KeyboardShortcuts />
+        <CodeMode />
         <Haptics />
         <ScrollEffects />
         <a

@@ -52,7 +52,7 @@ export function Contact() {
       <div className="container-x relative">
         <Reveal>
           <div className="mb-6 flex items-center gap-3">
-            <span className="sec-index">07</span>
+            <span className="sec-index">08</span>
             <span className="h-px w-10 origin-left bg-matrix-blue/60" aria-hidden="true" />
             <span className="mono-label text-slate">Contact</span>
           </div>

@@ -281,6 +281,15 @@ export interface Project {
   stack: string[];
   github: string;
   demo?: string;
+  /** Public demo URL, shown as a live link when present. */
+  demoUrl?: string;
+  /** Optional stored Lighthouse score; shown only when measured. */
+  liveScore?: number;
+  /** Optional stored star count; the carousel reads live GitHub stats instead. */
+  githubStars?: number;
+  complexity?: "Low" | "Medium" | "High";
+  challenges?: string[];
+  solution?: string;
   visual: "pulse" | "shield" | "chart" | "wave" | "cluster" | "grid" | "text" | "wine" | "mesh" | "orbit" | "cloud" | "spark";
   accent: string;
 }
@@ -324,6 +333,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/-MAVEN-Motion-Aware-Visual-Evaluation-Network",
     visual: "pulse",
     accent: "#00FF41",
+    complexity: "High",
+    challenges: [
+      "Overfitting on limited paediatric behavioural video data",
+      "Missed ASD cases cost more than false alarms",
+      "A black-box video decision is hard for a clinician to trust",
+    ],
+    solution:
+      "Fine-tune an ImageNet-pretrained MobileNetV3-Small at 0.1× learning rate, report sensitivity with specificity and AUC-ROC, and add self-attention frame weights.",
   },
   {
     slug: "fraud-detection",
@@ -363,6 +380,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/DataAnalytics-L2-FraudDetection",
     visual: "shield",
     accent: "#FFAA00",
+    complexity: "Medium",
+    challenges: [
+      "A 0.173% fraud rate makes accuracy meaningless",
+      "Preprocessing before the split leaks information",
+      "False positives and false negatives have different euro costs",
+    ],
+    solution:
+      "Split before preprocessing, compare class weights and SMOTE inside cross-validation, and select the model on PR-AUC with a euro cost table.",
   },
   {
     slug: "house-price-prediction",
@@ -402,6 +427,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/DataAnalytics-L2-HousePricePrediction",
     visual: "chart",
     accent: "#35B5FF",
+    complexity: "Medium",
+    challenges: [
+      "A right-skewed target with 82 features",
+      "Correlated features make flexible models easy to overfit",
+      "A single point estimate hides prediction error",
+    ],
+    solution:
+      "Preprocess inside a scikit-learn pipeline, compare Ridge and Lasso under cross-validation, and publish prediction intervals with MAE and MAPE.",
   },
   {
     slug: "sentiment-analysis",
@@ -441,6 +474,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/DataAnalytics-L1-SentimentAnalysis",
     visual: "wave",
     accent: "#22C7E6",
+    complexity: "Medium",
+    challenges: [
+      "Noisy, class-imbalanced three-class tweets",
+      "A shared vocabulary leaks test words into training",
+      "Reusing the test split inflates scores",
+    ],
+    solution:
+      "Fit TF-IDF on training folds only, tune three estimator families with stratified cross-validation on macro-F1, and open the test split once.",
   },
   {
     slug: "customer-segmentation",
@@ -480,6 +521,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/DataAnalytics-L1-CustomerSegmentation",
     visual: "cluster",
     accent: "#00C896",
+    complexity: "Medium",
+    challenges: [
+      "541,909 raw transactions include returns and missing customer IDs",
+      "Choosing the number of clusters without a fixed answer",
+      "Segments are useful only if they lead to an action",
+    ],
+    solution:
+      "Clean the transactions, build RFM features per customer, pick k with elbow and silhouette analysis, and map each cluster to a retention or win-back action.",
   },
   {
     slug: "google-play-market-intelligence",
@@ -519,6 +568,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/DataAnalytics-L2-GooglePlayStoreAnalysis",
     visual: "grid",
     accent: "#FFC24A",
+    complexity: "Medium",
+    challenges: [
+      "Joining app metadata with messy user reviews",
+      "Estimating revenue without private developer data",
+      "Category tables alone do not guide a developer",
+    ],
+    solution:
+      "Join and clean both datasets, build a competition matrix with revenue estimates, and turn the results into three concrete market recommendations.",
   },
   {
     slug: "autocomplete-autocorrect",
@@ -558,6 +615,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/DataAnalytics-L2-AutocompleteAutocorrect",
     visual: "text",
     accent: "#00E676",
+    complexity: "Medium",
+    challenges: [
+      "High-order n-gram counts are sparse",
+      "Choosing how much context each suggestion should use",
+      "Correcting typos without a spell library",
+    ],
+    solution:
+      "Interpolate unigram, bigram and trigram context, implement a Levenshtein corrector, and benchmark every model on Precision@3.",
   },
   {
     slug: "wine-quality-prediction",
@@ -597,6 +662,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/DataAnalytics-L2-WineQualityPrediction",
     visual: "wine",
     accent: "#2FE08A",
+    complexity: "Low",
+    challenges: [
+      "Quality classes are imbalanced",
+      "Physicochemical features differ between red and white wine",
+      "The model needs readable drivers, not only a score",
+    ],
+    solution:
+      "Combine the red and white datasets, balance classes, compare SGD, Random Forest and SVC, and explain them with feature and permutation importance.",
   },
   {
     slug: "nexus-saas",
@@ -636,6 +709,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/nexus-saas",
     visual: "mesh",
     accent: "#3D8BFF",
+    complexity: "High",
+    challenges: [
+      "Tenant isolation and role-based access",
+      "Subscription lifecycle events arrive asynchronously",
+      "Access tokens must expire without locking users out",
+    ],
+    solution:
+      "Model organisations and members in PostgreSQL, enforce RBAC middleware, rotate refresh-token families, and handle Stripe webhooks with Redis rate limits.",
   },
   {
     slug: "ecommerce-microservices",
@@ -675,6 +756,14 @@ export const projects: Project[] = [
     github: "https://github.com/BasaSohan/week11-ecommerce-microservices",
     visual: "orbit",
     accent: "#FFAA00",
+    complexity: "High",
+    challenges: [
+      "Checkout spans seven independent services",
+      "A downstream failure must not lose an order",
+      "Payment events can arrive more than once",
+    ],
+    solution:
+      "Use Saga orchestration with an Outbox table and Kafka events, add Resilience4j circuit breakers with Feign fallbacks, and make payment handling idempotent.",
   },
 ];
 

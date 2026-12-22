@@ -18,7 +18,7 @@ export function Achievements() {
         <Reveal>
           <SectionHeading
             id="achievements-title"
-            index="05"
+            index="06"
             eyebrow="Achievements & Leadership"
             title="Leadership, certifications and verified milestones."
             description="Role details, credentials and course progress come from LinkedIn profile data and public credential links."

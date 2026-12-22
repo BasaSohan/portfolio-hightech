@@ -112,6 +112,59 @@ export function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // Arrow keys move to the previous or next section on the home page. Inputs,
+  // open dialogs, Code Mode and arrow-owned widgets (the project carousel) keep
+  // their own arrow keys.
+  useEffect(() => {
+    if (!isHome) return;
+    const order = [
+      "top",
+      "engineering",
+      "about",
+      "skills",
+      "projects",
+      "experience",
+      "achievements",
+      "lab",
+      "contact",
+    ];
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (target?.closest?.("[data-arrow-owner]")) return;
+      if (document.documentElement.dataset.code === "1") return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const sections = order
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => !!el);
+      if (sections.length < 2) return;
+      const marker = window.innerHeight * 0.4;
+      let current = 0;
+      sections.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= marker) current = i;
+      });
+      const next = (current + (e.key === "ArrowRight" ? 1 : -1) + sections.length) % sections.length;
+      const dest = sections[next];
+      e.preventDefault();
+      const unhandled = window.dispatchEvent(
+        new CustomEvent("sb-scroll-to", { detail: dest.id, cancelable: true }),
+      );
+      if (unhandled) dest.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isHome, reduced]);
+
   const hrefFor = (id: string) => (isHome ? `#${id}` : `/#${id}`);
 
   // On the home page the logo scrolls back to the top instead of re-navigating.
@@ -166,7 +219,7 @@ export function Nav() {
 
           <div className="flex items-center gap-2">
             <span className="hidden sm:block">
-              <a href={hrefFor("contact")} className="nav-talk">
+              <a href={hrefFor("contact")} className="nav-talk" title="Keyboard: ← → move between sections, ? shows all shortcuts">
                 Let&apos;s talk
               </a>
             </span>

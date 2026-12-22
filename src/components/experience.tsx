@@ -72,7 +72,7 @@ export function Experience() {
           <SectionHeading
             id="experience-title"
             tone="light"
-            index="04"
+            index="05"
             eyebrow="Experience & Education"
             title="Where I have worked and what I studied."
             description="Industry roles, internships and leadership, next to the education that supports them."

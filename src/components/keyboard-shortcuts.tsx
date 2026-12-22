@@ -5,9 +5,11 @@ import { X } from "lucide-react";
 import { profile } from "@/data/content";
 
 const rows = [
-  { keys: ["g"], label: "Open GitHub profile" },
+  { keys: ["←", "→"], label: "Go to the previous or next section" },
   { keys: ["?"], label: "Show or hide this list" },
-  { keys: ["Esc"], label: "Close this list" },
+  { keys: ["g"], label: "Open GitHub profile" },
+  { keys: ["Ctrl/⌘", "Shift", "C"], label: "Enter or exit Code Mode" },
+  { keys: ["Esc"], label: "Close this list, Code Mode or a code viewer" },
 ];
 
 /** Keyboard shortcuts: "g" opens GitHub, "?" shows the list. Ignored while typing. */
@@ -18,6 +20,7 @@ export function KeyboardShortcuts() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      if (document.documentElement.dataset.code === "1") return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -93,7 +96,7 @@ export function KeyboardShortcuts() {
           {rows.map((row) => (
             <div key={row.label} className="flex items-center justify-between gap-4 border-t border-ivory/[0.08] pt-3">
               <dt className="text-[0.9rem] text-muted">{row.label}</dt>
-              <dd className="flex gap-1.5">
+              <dd className="flex shrink-0 gap-1.5">
                 {row.keys.map((key) => (
                   <kbd key={key} className="shortcut-key">
                     {key}

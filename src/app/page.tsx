@@ -1,4 +1,5 @@
 import { Hero } from "@/components/hero";
+import { Engineering } from "@/components/engineering";
 import { About } from "@/components/about";
 import { Skills } from "@/components/skills";
 import { Projects } from "@/components/projects";
@@ -13,6 +14,7 @@ export default function Home() {
     <LenisProvider>
       <main id="main-content" tabIndex={-1}>
         <Hero />
+        <Engineering />
         <div className="hairline" aria-hidden="true" />
         <About />
         <Skills />

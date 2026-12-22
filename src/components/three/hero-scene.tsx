@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { AdaptiveDpr, ContactShadows, Environment, Float, Lightformer } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { AdaptiveDpr, AdaptiveEvents, ContactShadows, Environment, Float, Lightformer } from "@react-three/drei";
+import { Bloom, EffectComposer } from "@react-three/postprocessing";
+import { useMotionValue, type MotionValue } from "framer-motion";
 import * as THREE from "three";
 
 /**
@@ -31,7 +33,7 @@ interface OrbitNode {
   octa: boolean;
 }
 
-function SignalCore() {
+function SignalCore({ pointerX, pointerY }: { pointerX: MotionValue<number>; pointerY: MotionValue<number> }) {
   const root = useRef<THREE.Group>(null);
   const core = useRef<THREE.Mesh>(null);
   const atom = useRef<THREE.Mesh>(null);
@@ -41,25 +43,17 @@ function SignalCore() {
   const ringB = useRef<THREE.Mesh>(null);
   const ringC = useRef<THREE.Mesh>(null);
   const nodeRefs = useRef<(THREE.Mesh | null)[]>([]);
-  // Window-level pointer so the core turns even though the canvas ignores
-  // pointer events (the hero copy stays selectable and clickable).
-  const pointer = useRef({ x: 0, y: 0 });
+  // WebGL level of detail: compact geometry below the 768px breakpoint. The
+  // pointer values come from Framer Motion motion values owned by HeroScene,
+  // so the canvas stays pointer-transparent while the core still reacts.
+  const lowDetail = useThree((state) => state.size.width) < 768;
 
-  useEffect(() => {
-    const onMove = (event: PointerEvent) => {
-      pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = -((event.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
-
-  // Reused scratch objects: no per-frame allocations for the 15 nodes.
+  // Reused scratch objects: no per-frame allocations for the orbit nodes.
   const scratch = useMemo(() => ({ vec: new THREE.Vector3(), euler: new THREE.Euler() }), []);
 
   const nodes = useMemo<OrbitNode[]>(
     () =>
-      Array.from({ length: 15 }, (_, i) => {
+      Array.from({ length: lowDetail ? 8 : 15 }, (_, i) => {
         const band = i % 3;
         return {
           radius: band === 0 ? 1.5 : band === 1 ? 1.88 : 2.14,
@@ -72,7 +66,7 @@ function SignalCore() {
           octa: i % 5 === 0,
         };
       }),
-    [],
+    [lowDetail],
   );
 
   useFrame((state, delta) => {
@@ -85,9 +79,9 @@ function SignalCore() {
     const intro = Math.min(1, t / 0.8);
     const ease = 1 - Math.pow(1 - intro, 3);
 
-    // Pointer-responsive rotation with smooth damping.
-    const targetY = pointer.current.x * 0.58 + Math.sin(t * 0.25) * 0.08;
-    const targetX = -pointer.current.y * 0.34 + Math.cos(t * 0.21) * 0.04;
+    // Pointer-responsive rotation with smooth damping (Framer Motion values).
+    const targetY = pointerX.get() * 0.58 + Math.sin(t * 0.25) * 0.08;
+    const targetX = -pointerY.get() * 0.34 + Math.cos(t * 0.21) * 0.04;
     g.rotation.y = damp(g.rotation.y, targetY, 3.2, d);
     g.rotation.x = damp(g.rotation.x, targetX, 3.2, d);
     g.position.y = damp(g.position.y, -0.1 + Math.sin(t * 0.5) * 0.07 + (1 - ease) * -0.35, 4, d);
@@ -177,22 +171,24 @@ function SignalCore() {
         <icosahedronGeometry args={[1.18, 1]} />
         <meshBasicMaterial color={GREEN} wireframe transparent opacity={0.2} toneMapped={false} />
       </mesh>
-      <mesh ref={latticeB} raycast={() => null}>
-        <icosahedronGeometry args={[1.62, 1]} />
-        <meshBasicMaterial color={IVORY} wireframe transparent opacity={0.07} toneMapped={false} />
-      </mesh>
+      {!lowDetail && (
+        <mesh ref={latticeB} raycast={() => null}>
+          <icosahedronGeometry args={[1.62, 1]} />
+          <meshBasicMaterial color={IVORY} wireframe transparent opacity={0.07} toneMapped={false} />
+        </mesh>
+      )}
 
       {/* Orbital rings */}
       <mesh ref={ringA} rotation={[1.35, 0, 0]} raycast={() => null}>
-        <torusGeometry args={[1.5, 0.012, 12, 220]} />
+        <torusGeometry args={[1.5, 0.012, lowDetail ? 8 : 12, lowDetail ? 96 : 220]} />
         <meshStandardMaterial color="#8fc7d8" metalness={1} roughness={0.2} envMapIntensity={1.2} />
       </mesh>
       <mesh ref={ringB} rotation={[0.55, 0.4, 0]} raycast={() => null}>
-        <torusGeometry args={[1.88, 0.008, 10, 220]} />
+        <torusGeometry args={[1.88, 0.008, lowDetail ? 6 : 10, lowDetail ? 96 : 220]} />
         <meshStandardMaterial color={GREEN} metalness={0.8} roughness={0.25} emissive={GREEN} emissiveIntensity={0.55} toneMapped={false} />
       </mesh>
       <mesh ref={ringC} rotation={[Math.PI / 2.7, 0, 0]} raycast={() => null}>
-        <torusGeometry args={[2.14, 0.006, 8, 220]} />
+        <torusGeometry args={[2.14, 0.006, lowDetail ? 6 : 8, lowDetail ? 96 : 220]} />
         <meshBasicMaterial color={IVORY} transparent opacity={0.22} toneMapped={false} />
       </mesh>
 
@@ -282,20 +278,25 @@ function buildField() {
   return { noise, clustered };
 }
 
-function DataField({ progress }: { progress?: RefObject<number> }) {
+function DataField({
+  progress,
+  pointerX,
+  pointerY,
+}: {
+  progress?: RefObject<number>;
+  pointerX: MotionValue<number>;
+  pointerY: MotionValue<number>;
+}) {
   const group = useRef<THREE.Points>(null);
-  const pointer = useRef({ x: 0, y: 0 });
+  const geometry = useRef<THREE.BufferGeometry>(null);
+  const lowDetail = useThree((state) => state.size.width) < 768;
+  const activeCount = lowDetail ? Math.floor(FIELD_COUNT / 2) : FIELD_COUNT;
   const { noise, clustered } = useMemo(buildField, []);
   const positions = useMemo(() => noise.slice(), [noise]);
 
   useEffect(() => {
-    const onMove = (event: PointerEvent) => {
-      pointer.current.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointer.current.y = -((event.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, []);
+    geometry.current?.setDrawRange(0, activeCount);
+  }, [activeCount]);
 
   useFrame((state, delta) => {
     const points = group.current;
@@ -308,12 +309,12 @@ function DataField({ progress }: { progress?: RefObject<number> }) {
     const sinA = Math.sin(spin);
 
     // Cursor turns the whole field a little; damping keeps it soft.
-    points.rotation.y = damp(points.rotation.y, pointer.current.x * 0.3, 2.4, d);
-    points.rotation.x = damp(points.rotation.x, -pointer.current.y * 0.18, 2.4, d);
+    points.rotation.y = damp(points.rotation.y, pointerX.get() * 0.3, 2.4, d);
+    points.rotation.x = damp(points.rotation.x, -pointerY.get() * 0.18, 2.4, d);
 
     const attr = points.geometry.getAttribute("position") as THREE.BufferAttribute;
     const arr = attr.array as Float32Array;
-    for (let i = 0; i < FIELD_COUNT; i++) {
+    for (let i = 0; i < activeCount; i++) {
       const i3 = i * 3;
       // Rotate the cluster target around Y so the groups breathe.
       const cx = clustered[i3] * cosA - clustered[i3 + 2] * sinA;
@@ -329,7 +330,7 @@ function DataField({ progress }: { progress?: RefObject<number> }) {
 
   return (
     <points ref={group} raycast={() => null} frustumCulled={false}>
-      <bufferGeometry>
+      <bufferGeometry ref={geometry}>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
@@ -346,6 +347,54 @@ function DataField({ progress }: { progress?: RefObject<number> }) {
   );
 }
 
+/** Additive sprites + point lights: volumetric glow that lives in WebGL. */
+function VolumetricGlow() {
+  const texture = useMemo(() => {
+    const size = 128;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      grad.addColorStop(0, "rgba(255,255,255,1)");
+      grad.addColorStop(0.35, "rgba(255,255,255,0.35)");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+    }
+    return new THREE.CanvasTexture(canvas);
+  }, []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  const glows = [
+    { position: [-3.4, 1.5, -0.6], size: 5.2, color: GREEN, opacity: 0.3 },
+    { position: [3.6, -1.1, -0.4], size: 5.8, color: BLUE, opacity: 0.34 },
+    { position: [1.8, 2.4, -1.4], size: 3.4, color: AMBER, opacity: 0.15 },
+  ] as const;
+
+  return (
+    <group>
+      <pointLight position={[-3.4, 1.5, 1.4]} intensity={2.4} distance={9} color={GREEN} />
+      <pointLight position={[3.6, -1.1, 1.2]} intensity={2.6} distance={9} color={BLUE} />
+      {glows.map((glow, i) => (
+        <sprite key={i} position={[glow.position[0], glow.position[1], glow.position[2]]} scale={[glow.size, glow.size, 1]}>
+          <spriteMaterial
+            map={texture}
+            color={glow.color}
+            transparent
+            opacity={glow.opacity}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </sprite>
+      ))}
+    </group>
+  );
+}
+
 export default function HeroScene({
   onReady,
   active = true,
@@ -356,6 +405,19 @@ export default function HeroScene({
   /** 0 → 1 scroll progress of the hero: the data field clusters as it rises. */
   progress?: RefObject<number>;
 }) {
+  // Framer Motion values drive the pointer parallax; the window listener lives
+  // here once and feeds the core and the data field.
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      pointerX.set((event.clientX / window.innerWidth) * 2 - 1);
+      pointerY.set(-((event.clientY / window.innerHeight) * 2 - 1));
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [pointerX, pointerY]);
+
   return (
     <Canvas
       onCreated={() => onReady?.()}
@@ -367,6 +429,8 @@ export default function HeroScene({
       aria-hidden="true"
     >
       <AdaptiveDpr pixelated />
+      {/* Cuts pointer-event work while the visitor is not moving the pointer. */}
+      <AdaptiveEvents />
 
       {/* Studio lighting built from coloured light panels (no external HDRI). */}
       <ambientLight intensity={0.26} color="#7fd8ff" />
@@ -381,8 +445,9 @@ export default function HeroScene({
         <Lightformer form="circle" intensity={2.4} color={AMBER} position={[5, 3, -5]} scale={2.2} />
       </Environment>
 
-      <SignalCore />
-      <DataField progress={progress} />
+      <VolumetricGlow />
+      <SignalCore pointerX={pointerX} pointerY={pointerY} />
+      <DataField progress={progress} pointerX={pointerX} pointerY={pointerY} />
 
       <ContactShadows
         position={[0, -2.05, 0]}
@@ -396,6 +461,11 @@ export default function HeroScene({
 
       {/* Sparse atmospheric dust */}
       <SphereDust />
+
+      {/* Bloom post-processing: subtle glow on the emissive nodes and rings. */}
+      <EffectComposer multisampling={0} enableNormalPass={false}>
+        <Bloom intensity={0.4} luminanceThreshold={0.55} luminanceSmoothing={0.25} mipmapBlur />
+      </EffectComposer>
     </Canvas>
   );
 }

@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AdaptiveDpr, Html, OrbitControls, Sparkles } from "@react-three/drei";
+import { a, useSpring } from "@react-spring/three";
 import * as THREE from "three";
 import type { SkillCategory } from "@/data/skills";
 
@@ -116,6 +117,7 @@ function Satellite({
     <mesh
       ref={ref}
       position={position}
+      frustumCulled
       onPointerOver={(e) => {
         e.stopPropagation();
         onHover({ skill: name, category, color });
@@ -334,33 +336,44 @@ function Hub({
 
 function Core() {
   const ref = useRef<THREE.Group>(null);
-  useFrame((state, delta) => {
+  // Smooth spin driven by react-spring: one linear turn per loop, no manual
+  // rotation accumulation. Tilt and pulse stay in useFrame.
+  const { ry } = useSpring({
+    from: { ry: 0 },
+    to: { ry: Math.PI * 2 },
+    loop: true,
+    reset: true,
+    config: { duration: 9000, easing: (t: number) => t },
+  });
+
+  useFrame((state) => {
     const g = ref.current;
     if (!g) return;
-    g.rotation.y += delta * 0.28;
     g.rotation.x = Math.sin(state.clock.elapsedTime * 0.3) * 0.2;
     const pulse = 1 + Math.sin(state.clock.elapsedTime * 1.6) * 0.05;
     g.scale.setScalar(pulse);
   });
   return (
-    <group ref={ref}>
-      <mesh raycast={noRaycast}>
-        <icosahedronGeometry args={[0.42, 1]} />
-        <meshBasicMaterial color="#00ff41" wireframe transparent opacity={0.62} toneMapped={false} />
-      </mesh>
-      <mesh raycast={noRaycast}>
-        <sphereGeometry args={[0.15, 24, 24]} />
-        <meshBasicMaterial color="#f2f0e8" toneMapped={false} />
-      </mesh>
-      <mesh raycast={noRaycast} rotation={[1.3, 0.3, 0]}>
-        <torusGeometry args={[0.92, 0.008, 8, 160]} />
-        <meshBasicMaterial color="#ffaa00" transparent opacity={0.45} toneMapped={false} />
-      </mesh>
-      <mesh raycast={noRaycast} rotation={[0.6, 0.9, 0.4]}>
-        <torusGeometry args={[1.25, 0.006, 8, 160]} />
-        <meshBasicMaterial color="#0055ff" transparent opacity={0.34} toneMapped={false} />
-      </mesh>
-    </group>
+    <a.group rotation-y={ry}>
+      <group ref={ref}>
+        <mesh raycast={noRaycast}>
+          <icosahedronGeometry args={[0.42, 1]} />
+          <meshBasicMaterial color="#00ff41" wireframe transparent opacity={0.62} toneMapped={false} />
+        </mesh>
+        <mesh raycast={noRaycast}>
+          <sphereGeometry args={[0.15, 24, 24]} />
+          <meshBasicMaterial color="#f2f0e8" toneMapped={false} />
+        </mesh>
+        <mesh raycast={noRaycast} rotation={[1.3, 0.3, 0]}>
+          <torusGeometry args={[0.92, 0.008, 8, 160]} />
+          <meshBasicMaterial color="#ffaa00" transparent opacity={0.45} toneMapped={false} />
+        </mesh>
+        <mesh raycast={noRaycast} rotation={[0.6, 0.9, 0.4]}>
+          <torusGeometry args={[1.25, 0.006, 8, 160]} />
+          <meshBasicMaterial color="#0055ff" transparent opacity={0.34} toneMapped={false} />
+        </mesh>
+      </group>
+    </a.group>
   );
 }
 

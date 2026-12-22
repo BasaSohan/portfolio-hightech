@@ -199,7 +199,7 @@ export function Lab() {
           <SectionHeading
             id="lab-title"
             tone="light"
-            index="06"
+            index="07"
             eyebrow="Interactive Lab"
             title="Gradient descent, live in your browser."
             description="A small experiment that shows how a model learns. Press Train and watch a line move toward the data as the loss drops."
