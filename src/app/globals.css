@@ -2820,6 +2820,30 @@ html[data-focus="1"] .back-top {
   }
 }
 
+/* ============================================================
+   CINEMATIC UPGRADE
+   ============================================================ */
+
+/* WebGL core over the CSS aurora. Screen blend drops the composer's black
+   clear colour, so no opaque rectangle covers the hero backdrop. */
+.hero-scene-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.hero-scene-shell[data-ready="true"] {
+  opacity: 1;
+}
+@media (max-width: 767px) {
+  .hero-scene-shell {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-grain,
   .footer-wordmark:hover {
@@ -2828,4 +2852,11 @@ html[data-focus="1"] .back-top {
   .bento:hover {
     transform: none;
   }
+  .hero-scene-shell {
+    display: none;
+  }
+}
+html[data-focus="1"] .hero-scene-shell,
+html[data-code="1"] .hero-scene-shell {
+  display: none !important;
 }

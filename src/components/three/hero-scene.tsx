@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, AdaptiveEvents, ContactShadows, Environment, Float, Lightformer, Stars } from "@react-three/drei";
+import { Bloom, ChromaticAberration, EffectComposer, Vignette } from "@react-three/postprocessing";
+import { BlendFunction } from "postprocessing";
 import { useMotionValue, type MotionValue } from "framer-motion";
 import * as THREE from "three";
 
@@ -20,6 +22,8 @@ const GREEN = "#c9ff3d";
 const BLUE = "#7a6bff";
 const IVORY = "#f3f0e8";
 const AMBER = "#ff7a52";
+/** Tiny static chromatic offset: one shared vector, never rebuilt per frame. */
+const CA_OFFSET = new THREE.Vector2(0.0015, 0.0015);
 
 interface OrbitNode {
   radius: number;
@@ -32,7 +36,15 @@ interface OrbitNode {
   octa: boolean;
 }
 
-function SignalCore({ pointerX, pointerY }: { pointerX: MotionValue<number>; pointerY: MotionValue<number> }) {
+function SignalCore({
+  pointerX,
+  pointerY,
+  progress,
+}: {
+  pointerX: MotionValue<number>;
+  pointerY: MotionValue<number>;
+  progress?: RefObject<number>;
+}) {
   const root = useRef<THREE.Group>(null);
   const core = useRef<THREE.Mesh>(null);
   const atom = useRef<THREE.Mesh>(null);
@@ -42,6 +54,8 @@ function SignalCore({ pointerX, pointerY }: { pointerX: MotionValue<number>; poi
   const ringB = useRef<THREE.Mesh>(null);
   const ringC = useRef<THREE.Mesh>(null);
   const nodeRefs = useRef<(THREE.Mesh | null)[]>([]);
+  // Tetrahedron "packets" that travel around the outer ring.
+  const packetRefs = useRef<(THREE.Mesh | null)[]>([]);
   // WebGL level of detail: compact geometry below the 768px breakpoint. The
   // pointer values come from Framer Motion motion values owned by HeroScene,
   // so the canvas stays pointer-transparent while the core still reacts.
@@ -78,8 +92,10 @@ function SignalCore({ pointerX, pointerY }: { pointerX: MotionValue<number>; poi
     const intro = Math.min(1, t / 0.8);
     const ease = 1 - Math.pow(1 - intro, 3);
 
+    // Scroll progress adds a slow spin as the hero leaves and the camera dollies in.
+    const scroll = Math.min(1, Math.max(0, progress?.current ?? 0));
     // Pointer-responsive rotation with smooth damping (Framer Motion values).
-    const targetY = pointerX.get() * 0.58 + Math.sin(t * 0.25) * 0.08;
+    const targetY = pointerX.get() * 0.58 + Math.sin(t * 0.25) * 0.08 + scroll * 1.5;
     const targetX = -pointerY.get() * 0.34 + Math.cos(t * 0.21) * 0.04;
     g.rotation.y = damp(g.rotation.y, targetY, 3.2, d);
     g.rotation.x = damp(g.rotation.x, targetX, 3.2, d);
@@ -115,6 +131,19 @@ function SignalCore({ pointerX, pointerY }: { pointerX: MotionValue<number>; poi
       ringC.current.rotation.x = Math.PI / 2.7;
       ringC.current.rotation.z = t * 0.06;
     }
+
+    // Third ring packets: three tetrahedra ride the outer orbit.
+    packetRefs.current.forEach((mesh, i) => {
+      if (!mesh) return;
+      const a = t * (0.32 + i * 0.04) + (i / 3) * Math.PI * 2;
+      scratch.vec.set(Math.cos(a) * 2.14, Math.sin(a * 2 + i) * 0.06, Math.sin(a) * 2.14).applyEuler(
+        scratch.euler.set(Math.PI / 2.7, 0, t * 0.06),
+      );
+      mesh.position.copy(scratch.vec);
+      mesh.rotation.x = a * 1.8;
+      mesh.rotation.y = a * 1.4;
+      mesh.scale.setScalar(0.7 + scroll * 0.4);
+    });
 
     // Traveling data nodes on tilted orbits.
     nodes.forEach((o, i) => {
@@ -190,6 +219,21 @@ function SignalCore({ pointerX, pointerY }: { pointerX: MotionValue<number>; poi
         <torusGeometry args={[2.14, 0.006, lowDetail ? 6 : 8, lowDetail ? 96 : 220]} />
         <meshBasicMaterial color={IVORY} transparent opacity={0.22} toneMapped={false} />
       </mesh>
+
+      {/* Traveling tetrahedron packets on the outer ring */}
+      {!lowDetail &&
+        [0, 1, 2].map((i) => (
+          <mesh
+            key={`packet-${i}`}
+            ref={(el) => {
+              packetRefs.current[i] = el;
+            }}
+            raycast={() => null}
+          >
+            <tetrahedronGeometry args={[0.055 + i * 0.008, 0]} />
+            <meshBasicMaterial color={i === 1 ? AMBER : GREEN} toneMapped={false} />
+          </mesh>
+        ))}
 
       {/* Traveling data nodes */}
       {nodes.map((o, i) => (
@@ -346,6 +390,22 @@ function DataField({
   );
 }
 
+/** Dolly + widen the camera as the hero scrolls away (progress 0 → 1). */
+function CameraRig({ progress }: { progress?: RefObject<number> }) {
+  const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera;
+  useFrame((_, delta) => {
+    const d = Math.min(delta, 0.05);
+    const p = Math.min(1, Math.max(0, progress?.current ?? 0));
+    camera.position.z = damp(camera.position.z, 6.4 + (5.2 - 6.4) * p, 4, d);
+    const fov = 40 + (46 - 40) * p;
+    if (Math.abs(camera.fov - fov) > 0.001) {
+      camera.fov = damp(camera.fov, fov, 4, d);
+      camera.updateProjectionMatrix();
+    }
+  });
+  return null;
+}
+
 /** One slow hue-cycling point light adds chromatic movement to the metal. */
 function HueLight() {
   const light = useRef<THREE.PointLight>(null);
@@ -475,7 +535,11 @@ export default function HeroScene({
 
   return (
     <Canvas
-      onCreated={() => onReady?.()}
+      onCreated={({ gl }) => {
+        // Keep the CSS hero backdrop visible under the WebGL layer.
+        gl.setClearAlpha(0);
+        onReady?.();
+      }}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0, 6.4], fov: 40 }}
       dpr={[1, 1.65]}
@@ -504,8 +568,9 @@ export default function HeroScene({
       <HueLight />
       <OrbitingShapes />
       <VolumetricGlow />
-      <SignalCore pointerX={pointerX} pointerY={pointerY} />
+      <SignalCore pointerX={pointerX} pointerY={pointerY} progress={progress} />
       <DataField progress={progress} pointerX={pointerX} pointerY={pointerY} />
+      <CameraRig progress={progress} />
 
       <ContactShadows
         position={[0, -2.05, 0]}
@@ -520,10 +585,19 @@ export default function HeroScene({
       {/* Sparse atmospheric dust */}
       <SphereDust />
 
-      {/* Bloom/Vignette post-processing is omitted: its composer writes an
-          opaque render target, which adds a visible rectangle over the hero
-          CSS backdrop. The additive sprites and emissive materials give the
-          glow while the canvas keeps a clean alpha edge. */}
+      {/* Bloom mipmap + tiny chromatic offset + soft vignette. The canvas keeps
+          an alpha clear colour, and the shell uses a screen blend, so the hero
+          CSS backdrop shows through with no opaque rectangle. */}
+      <EffectComposer multisampling={0} enableNormalPass={false}>
+        <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.32} luminanceSmoothing={0.22} radius={0.72} />
+        <ChromaticAberration
+          offset={CA_OFFSET}
+          radialModulation={false}
+          modulationOffset={0}
+          blendFunction={BlendFunction.NORMAL}
+        />
+        <Vignette eskil={false} offset={0.22} darkness={0.44} blendFunction={BlendFunction.NORMAL} />
+      </EffectComposer>
     </Canvas>
   );
 }

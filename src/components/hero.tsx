@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Download, Mail } from "lucide-react";
 import { gsap } from "gsap";
@@ -10,7 +11,12 @@ import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
 import { useIntroDone } from "@/components/providers/lenis-provider";
 import { Magnetic } from "@/components/motion/magnetic";
 import { HeroField } from "@/components/hero-field";
-import { prefersReducedMotion } from "@/lib/motion";
+import { SceneBoundary, supportsWebGL } from "@/components/three/scene-boundary";
+import { isLowPowerDevice, prefersReducedMotion } from "@/lib/motion";
+import { ScrambleText } from "@/components/scramble-text";
+
+// The WebGL core loads after the hero paint, so the headline stays the LCP.
+const HeroScene = dynamic(() => import("@/components/three/hero-scene"), { ssr: false });
 
 /** Counts a hero stat from 0 with zero padding kept, once the intro is done. */
 function HeroStat({ value, start }: { value: string; start: boolean }) {
@@ -45,6 +51,11 @@ export function Hero() {
   const reduced = useReducedMotion();
   const introDone = useIntroDone();
   const [localTime, setLocalTime] = useState("");
+  const [sceneEnabled, setSceneEnabled] = useState(false);
+  const [sceneActive, setSceneActive] = useState(true);
+  const [sceneReady, setSceneReady] = useState(false);
+  // 0 → 1 scroll progress of the hero drives the camera dolly and clustering.
+  const heroProgress = useRef(0);
 
   // Live clock for the hero status strip (Hyderabad, IST).
   useEffect(() => {
@@ -90,6 +101,17 @@ export function Hero() {
         );
       }
 
+      // Hero progress feeds the 3D camera dolly. A plain ScrollTrigger writes
+      // to the ref, so the canvas reads one number and never re-renders React.
+      ScrollTrigger.create({
+        trigger: root.current,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          heroProgress.current = self.progress;
+        },
+      });
+
       // Smooth hand-off into About: content lifts and softens slightly as the hero leaves.
       gsap.to(".hero-parallax", {
         yPercent: -6,
@@ -106,6 +128,31 @@ export function Hero() {
     return () => ctx.revert();
   }, [reduced, introDone]);
 
+  // WebGL gate: desktop width, no reduced motion, capable device, WebGL works.
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const compute = () => {
+      setSceneEnabled(mq.matches && !reducedMq.matches && !isLowPowerDevice() && supportsWebGL());
+    };
+    compute();
+    mq.addEventListener("change", compute);
+    reducedMq.addEventListener("change", compute);
+    return () => {
+      mq.removeEventListener("change", compute);
+      reducedMq.removeEventListener("change", compute);
+    };
+  }, []);
+
+  // Stop the render loop when the hero leaves the viewport.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setSceneActive(entry.isIntersecting), { threshold: 0.01 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const nameTop = "Sohan";
   const nameBottom = "Basa";
 
@@ -117,8 +164,24 @@ export function Hero() {
       <div className="hero-mobile-clusters lg:hidden" aria-hidden="true" />
       <div className="bg-grid absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="hero-vignette absolute inset-0" aria-hidden="true" />
-      {/* The single hero animation: aurora light and drifting motes behind the name. */}
+      {/* CSS aurora; the WebGL core layers over it on capable desktops. */}
       <HeroField />
+      {sceneEnabled && (
+        <div className="hero-scene-shell" aria-hidden="true" data-ready={sceneReady ? "true" : "false"}>
+          <SceneBoundary
+            onError={() => {
+              setSceneEnabled(false);
+              setSceneReady(false);
+            }}
+          >
+            <HeroScene
+              active={sceneActive}
+              progress={heroProgress}
+              onReady={() => setSceneReady(true)}
+            />
+          </SceneBoundary>
+        </div>
+      )}
 
       {/* content */}
       <div className="container-x hero-parallax relative z-10">
@@ -137,7 +200,9 @@ export function Hero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-matrix-amber opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-matrix-amber" />
               </span>
-              <span className="mono-label !text-[0.64rem] text-ivory/85">B.Tech CSE @ KMIT · Hyderabad</span>
+              <span className="mono-label !text-[0.64rem] text-ivory/85">
+                <ScrambleText text="B.Tech CSE @ KMIT · Hyderabad" />
+              </span>
               <span className="hidden items-center gap-2.5 sm:inline-flex">
                 <span className="h-3 w-px bg-ivory/20" aria-hidden="true" />
                 <span className="mono-label !text-[0.64rem] text-matrix-blue">Open to opportunities</span>
