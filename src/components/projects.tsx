@@ -116,7 +116,7 @@ function CarouselSlide({
       animate={reduced ? { opacity: active ? 1 : 0 } : { opacity, x, rotateY, scale, z: offset === 0 ? 0 : -140 }}
       transition={{ duration: 0.65, ease: EASE_OUT }}
     >
-      <div className="grid lg:grid-cols-12">
+      <div className="grid lg:grid-cols-12" data-spot>
         {/* cover */}
         <div
           ref={coverRef}
@@ -124,13 +124,13 @@ function CarouselSlide({
         >
           <ProjectVisual project={project} uid={`carousel-${index}`} />
           <div
-            className="absolute inset-0 bg-[linear-gradient(90deg,transparent_58%,#141820_100%)] max-lg:hidden"
+            className="absolute inset-0 bg-[linear-gradient(90deg,transparent_58%,#13131b_100%)] max-lg:hidden"
             aria-hidden="true"
           />
           <div className="absolute left-5 top-5 flex items-center gap-2.5">
             <span
               className="rounded-full border px-3 py-1.5 font-mono text-[0.64rem] uppercase tracking-[0.14em] backdrop-blur-md"
-              style={{ borderColor: `${project.accent}66`, color: project.accent, background: "rgba(11,13,16,0.55)" }}
+              style={{ borderColor: `${project.accent}66`, color: project.accent, background: "rgba(11, 11, 16,0.55)" }}
             >
               {project.category}
             </span>
@@ -547,6 +547,7 @@ function ProjectCarousel({
 export function Projects() {
   const [filter, setFilter] = useState<"All" | Track>("All");
   const [codeProject, setCodeProject] = useState<Project | null>(null);
+  const reduced = useReducedMotion();
   const closeCode = useCallback(() => setCodeProject(null), []);
   const visible = filter === "All" ? projects : projects.filter((p) => trackOf(p) === filter);
 
@@ -582,15 +583,28 @@ export function Projects() {
                   type="button"
                   aria-pressed={filter === f}
                   onClick={() => setFilter(f)}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-4 font-mono text-[0.7rem] uppercase tracking-[0.14em] transition-all duration-300 ${
+                  className={`relative inline-flex min-h-11 items-center overflow-hidden rounded-full border px-4 font-mono text-[0.7rem] uppercase tracking-[0.14em] transition-colors duration-300 ${
                     filter === f
-                      ? "border-matrix-green bg-matrix-green font-semibold text-obsidian shadow-[0_10px_30px_-14px_rgba(0,255,65,0.75)]"
+                      ? "border-matrix-green font-semibold text-obsidian"
                       : "border-ivory/12 bg-ivory/[0.03] text-slate hover:border-ivory/30 hover:text-ivory"
                   }`}
                 >
-                  <span className="sm:hidden">{f === "All" ? "All" : f}</span>
-                  <span className="hidden sm:inline">{f === "All" ? "All" : trackLabel[f]}</span>
-                  <span className={filter === f ? "ml-1.5 text-obsidian/75" : "ml-1.5 text-dim"}>{count}</span>
+                  {filter === f &&
+                    (reduced ? (
+                      <span className="absolute inset-0 rounded-full bg-matrix-green" aria-hidden="true" />
+                    ) : (
+                      <motion.span
+                        layoutId="project-filter-pill"
+                        className="absolute inset-0 rounded-full bg-matrix-green shadow-[0_10px_30px_-14px_rgba(201,255,61,0.75)]"
+                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                        aria-hidden="true"
+                      />
+                    ))}
+                  <span className="relative z-10 sm:hidden">{f === "All" ? "All" : f}</span>
+                  <span className="relative z-10 hidden sm:inline">{f === "All" ? "All" : trackLabel[f]}</span>
+                  <span className={filter === f ? "relative z-10 ml-1.5 text-obsidian/70" : "relative z-10 ml-1.5 text-dim"}>
+                    {count}
+                  </span>
                 </button>
               );
             })}

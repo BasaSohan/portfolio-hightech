@@ -48,13 +48,13 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Languages",
     tagline: "Core programming and query languages",
-    color: "#00FF41",
+    color: "#c9ff3d",
     skills: ["Python", "Java", "SQL", "C", "JavaScript", "TypeScript", "Shell", "HTML", "CSS"],
   },
   {
     name: "Data Analytics",
     tagline: "From raw data to decisions",
-    color: "#FFAA00",
+    color: "#ff7a52",
     skills: [
       "Pandas",
       "NumPy",
@@ -70,7 +70,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "AI & Machine Learning",
     tagline: "Models, training and evaluation",
-    color: "#2F9BFF",
+    color: "#58c7ff",
     skills: [
       "scikit-learn",
       "imbalanced-learn",
@@ -85,7 +85,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Backend & Databases",
     tagline: "APIs, services and data stores",
-    color: "#0055FF",
+    color: "#7a6bff",
     skills: [
       "Spring Boot",
       "Spring Security",
@@ -104,7 +104,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Frontend",
     tagline: "Interfaces and interactive visuals",
-    color: "#00D1A0",
+    color: "#4de8b0",
     skills: [
       "React",
       "Next.js",
@@ -117,7 +117,7 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Cloud & DevOps",
     tagline: "Build, ship and run",
-    color: "#66CCFF",
+    color: "#7fd4ff",
     skills: [
       "Docker",
       "Kubernetes (EKS)",
@@ -332,7 +332,7 @@ export const projects: Project[] = [
     stack: ["Python", "MobileNetV3-Small", "Bi-LSTM", "Self-Attention"],
     github: "https://github.com/BasaSohan/-MAVEN-Motion-Aware-Visual-Evaluation-Network",
     visual: "pulse",
-    accent: "#00FF41",
+    accent: "#c9ff3d",
     complexity: "High",
     challenges: [
       "Overfitting on limited paediatric behavioural video data",
@@ -379,7 +379,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "imbalanced-learn", "Pandas", "NumPy", "Matplotlib"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-FraudDetection",
     visual: "shield",
-    accent: "#FFAA00",
+    accent: "#ff7a52",
     complexity: "Medium",
     challenges: [
       "A 0.173% fraud rate makes accuracy meaningless",
@@ -426,7 +426,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "Pandas", "NumPy", "Matplotlib", "Jupyter"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-HousePricePrediction",
     visual: "chart",
-    accent: "#35B5FF",
+    accent: "#58c7ff",
     complexity: "Medium",
     challenges: [
       "A right-skewed target with 82 features",
@@ -473,7 +473,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "TF-IDF", "NLTK", "Pandas", "pytest"],
     github: "https://github.com/BasaSohan/DataAnalytics-L1-SentimentAnalysis",
     visual: "wave",
-    accent: "#22C7E6",
+    accent: "#42c8ff",
     complexity: "Medium",
     challenges: [
       "Noisy, class-imbalanced three-class tweets",
@@ -520,7 +520,7 @@ export const projects: Project[] = [
     stack: ["Python", "Pandas", "NumPy", "scikit-learn", "Matplotlib"],
     github: "https://github.com/BasaSohan/DataAnalytics-L1-CustomerSegmentation",
     visual: "cluster",
-    accent: "#00C896",
+    accent: "#4de8b0",
     complexity: "Medium",
     challenges: [
       "541,909 raw transactions include returns and missing customer IDs",
@@ -567,7 +567,7 @@ export const projects: Project[] = [
     stack: ["Python", "Pandas", "NumPy", "Matplotlib", "NLP", "Jupyter"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-GooglePlayStoreAnalysis",
     visual: "grid",
-    accent: "#FFC24A",
+    accent: "#ffbe5c",
     complexity: "Medium",
     challenges: [
       "Joining app metadata with messy user reviews",
@@ -614,7 +614,7 @@ export const projects: Project[] = [
     stack: ["Python", "NLTK", "Streamlit", "pytest", "Pandas"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-AutocompleteAutocorrect",
     visual: "text",
-    accent: "#00E676",
+    accent: "#6ef2a0",
     complexity: "Medium",
     challenges: [
       "High-order n-gram counts are sparse",
@@ -661,7 +661,7 @@ export const projects: Project[] = [
     stack: ["Python", "scikit-learn", "Pandas", "NumPy", "Matplotlib", "Jupyter"],
     github: "https://github.com/BasaSohan/DataAnalytics-L2-WineQualityPrediction",
     visual: "wine",
-    accent: "#2FE08A",
+    accent: "#6ef2a0",
     complexity: "Low",
     challenges: [
       "Quality classes are imbalanced",
@@ -708,7 +708,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "Redis", "Stripe", "Docker"],
     github: "https://github.com/BasaSohan/nexus-saas",
     visual: "mesh",
-    accent: "#3D8BFF",
+    accent: "#7a6bff",
     complexity: "High",
     challenges: [
       "Tenant isolation and role-based access",
@@ -755,7 +755,7 @@ export const projects: Project[] = [
     stack: ["Java", "Spring Boot", "Spring Cloud Gateway", "Eureka", "Apache Kafka", "Resilience4j", "JWT", "Docker"],
     github: "https://github.com/BasaSohan/week11-ecommerce-microservices",
     visual: "orbit",
-    accent: "#FFAA00",
+    accent: "#ff7a52",
     complexity: "High",
     challenges: [
       "Checkout spans seven independent services",

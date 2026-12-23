@@ -30,7 +30,7 @@ export function ProjectVisual({
     <div
       className={`pv relative h-full w-full overflow-hidden ${className ?? ""}`}
       style={{
-        background: `radial-gradient(120% 90% at 78% 12%, ${accent}33 0%, transparent 55%), radial-gradient(90% 80% at 12% 100%, #00ff4126 0%, transparent 60%), linear-gradient(160deg, #121722 0%, #0b0d10 100%)`,
+        background: `radial-gradient(120% 90% at 78% 12%, ${accent}33 0%, transparent 55%), radial-gradient(90% 80% at 12% 100%, #00ff4126 0%, transparent 60%), linear-gradient(160deg, #14141d 0%, #0b0b10 100%)`,
       }}
       aria-hidden="true"
     >
@@ -52,9 +52,9 @@ export function ProjectVisual({
       >
         <defs>
           <linearGradient id={`g-${idBase}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#00ff41" />
+            <stop offset="0%" stopColor="#c9ff3d" />
             <stop offset="55%" stopColor={accent} />
-            <stop offset="100%" stopColor="#0055ff" />
+            <stop offset="100%" stopColor="#7a6bff" />
           </linearGradient>
           <radialGradient id={`glow-${idBase}`} cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor={accent} stopOpacity="0.9" />
@@ -110,7 +110,7 @@ export function ProjectVisual({
             })}
             <path d="M40 158 L78 140 L118 146 L158 112 L198 118 L238 86 L278 92 L326 58" fill="none" stroke={accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
             {[40, 78, 118, 158, 198, 238, 278, 326].map((x, i) => (
-              <circle key={x} cx={x} cy={[158, 140, 146, 112, 118, 86, 92, 58][i]} r="3" fill="#0b0d10" stroke={accent} strokeWidth="1.6" />
+              <circle key={x} cx={x} cy={[158, 140, 146, 112, 118, 86, 92, 58][i]} r="3" fill="#0b0b10" stroke={accent} strokeWidth="1.6" />
             ))}
             <path d="M290 40 C330 40 356 30 376 18" fill="none" stroke={accent} strokeOpacity="0.4" strokeDasharray="3 4" />
           </g>
@@ -139,8 +139,8 @@ export function ProjectVisual({
           <g>
             {[
               { cx: 110, cy: 90, n: 26, c: accent },
-              { cx: 290, cy: 78, n: 20, c: "#00ff41" },
-              { cx: 220, cy: 158, n: 14, c: "#0055ff" },
+              { cx: 290, cy: 78, n: 20, c: "#c9ff3d" },
+              { cx: 220, cy: 158, n: 14, c: "#7a6bff" },
             ].map((cl, ci) => (
               <g key={ci}>
                 <circle cx={cl.cx} cy={cl.cy} r="48" fill={cl.c} opacity="0.08" />
@@ -193,7 +193,7 @@ export function ProjectVisual({
               const h = 30 + rnd(i) * 100;
               const x = 36 + i * 12;
               const v = 176 - h;
-              return <circle key={i} cx={x} cy={v} r={2.2 + rnd(i + 3) * 2.6} fill={i > 11 ? "#00ff41" : accent} opacity={0.35 + rnd(i + 7) * 0.6} />;
+              return <circle key={i} cx={x} cy={v} r={2.2 + rnd(i + 3) * 2.6} fill={i > 11 ? "#c9ff3d" : accent} opacity={0.35 + rnd(i + 7) * 0.6} />;
             })}
             <line x1="30" y1="180" x2="220" y2="180" stroke="#ffffff" strokeOpacity="0.15" />
             <circle cx="292" cy="106" r="42" fill="none" stroke={`url(#g-${idBase})`} strokeWidth="2" />
@@ -223,7 +223,7 @@ export function ProjectVisual({
                   ))}
                   {pts.map((p, i) => (
                     <g key={i}>
-                      <circle cx={p.x} cy={p.y} r={i % 4 === 0 ? 8 : 4.5} fill="#0e1116" stroke={accent} strokeWidth="1.4" />
+                      <circle cx={p.x} cy={p.y} r={i % 4 === 0 ? 8 : 4.5} fill="#101017" stroke={accent} strokeWidth="1.4" />
                       {i % 4 === 0 && <circle cx={p.x} cy={p.y} r="2.2" fill={accent} />}
                     </g>
                   ))}
@@ -238,7 +238,7 @@ export function ProjectVisual({
             <circle cx="220" cy="110" r="26" fill={`url(#glow-${idBase})`} opacity="0.7" />
             <circle cx="220" cy="110" r="10" fill="none" stroke={accent} strokeWidth="2" />
             {[34, 62, 90].map((r, i) => (
-              <ellipse key={r} cx="220" cy="110" rx={r + 22} ry={r * 0.55} fill="none" stroke={i === 1 ? accent : "#00ff41"} strokeOpacity={0.55 - i * 0.1} strokeWidth="1.1" />
+              <ellipse key={r} cx="220" cy="110" rx={r + 22} ry={r * 0.55} fill="none" stroke={i === 1 ? accent : "#c9ff3d"} strokeOpacity={0.55 - i * 0.1} strokeWidth="1.1" />
             ))}
             {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
               const a = (i / 8) * Math.PI * 2;
@@ -247,7 +247,7 @@ export function ProjectVisual({
               const y = 110 + Math.sin(a) * r * 0.55;
               return (
                 <g key={i}>
-                  <circle cx={coord(x)} cy={coord(y)} r="13" fill="#0e1116" stroke={accent} strokeOpacity="0.6" />
+                  <circle cx={coord(x)} cy={coord(y)} r="13" fill="#101017" stroke={accent} strokeOpacity="0.6" />
                   <circle cx={coord(x)} cy={coord(y)} r="3.5" fill={accent} opacity="0.9" />
                 </g>
               );
@@ -257,7 +257,7 @@ export function ProjectVisual({
       </svg>
 
       {/* soft vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(11,13,16,0.8)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(11,11,16,0.8)_100%)]" />
     </div>
   );
 }

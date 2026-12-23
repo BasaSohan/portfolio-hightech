@@ -153,7 +153,7 @@ export function ArchitectureDiagram({ layers, accent }: { layers: ArchLayer[]; a
                 className="arch-node"
                 style={{
                   borderColor: `${accent}40`,
-                  background: `linear-gradient(180deg, ${accent}1c, rgba(11,13,16,0.72))`,
+                  background: `linear-gradient(180deg, ${accent}1c, rgba(11, 11, 16,0.72))`,
                 }}
               >
                 <div className="arch-node-head">

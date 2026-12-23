@@ -62,7 +62,7 @@ export function Engineering() {
 
         {/* Build pipeline */}
         <Reveal>
-          <div className="rounded-[28px] border border-ivory/[0.08] bg-graphite/70 p-5 sm:p-7">
+          <div className="bento p-5 sm:p-7" data-spot>
             <div className="mb-5 flex items-center justify-between gap-3">
               <span className="mono-label !text-matrix-blue">Build pipeline</span>
               <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-dim">Five stages</span>
@@ -72,7 +72,7 @@ export function Engineering() {
                 <li key={item.step} className="relative rounded-2xl border border-ivory/[0.08] bg-obsidian/70 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[0.62rem] tracking-[0.16em] text-matrix-green">{item.step}</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-matrix-green shadow-[0_0_10px_rgba(0,255,65,0.7)]" aria-hidden="true" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-matrix-green shadow-[0_0_10px_rgba(201,255,61,0.7)]" aria-hidden="true" />
                   </div>
                   <h3 className="mt-3 font-display text-[1.12rem] font-semibold leading-none tracking-[-0.02em] text-ivory">
                     {item.name}
@@ -90,7 +90,7 @@ export function Engineering() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           {/* Deployment architecture */}
           <Reveal>
-            <div className="card h-full p-5 sm:p-7">
+            <div className="card h-full p-5 sm:p-7" data-spot>
               <div className="mb-5 flex items-center justify-between gap-3">
                 <span className="mono-label !text-matrix-blue">Deployment architecture</span>
                 <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-dim">Request path</span>
@@ -111,7 +111,7 @@ export function Engineering() {
                       </span>
                     </div>
                     {i < architecture.length - 1 && (
-                      <div className="ml-[1.9rem] h-4 w-px bg-[linear-gradient(180deg,rgba(0,255,65,0.6),rgba(0,85,255,0.4))]" aria-hidden="true" />
+                      <div className="ml-[1.9rem] h-4 w-px bg-[linear-gradient(180deg,rgba(201,255,61,0.6),rgba(122,107,255,0.4))]" aria-hidden="true" />
                     )}
                   </li>
                 ))}
@@ -121,7 +121,7 @@ export function Engineering() {
 
           {/* Live CI status */}
           <Reveal delay={0.08}>
-            <div className="card flex h-full flex-col p-5 sm:p-7">
+            <div className="card flex h-full flex-col p-5 sm:p-7" data-spot>
               <div className="mb-5 flex items-center justify-between gap-3">
                 <span className="mono-label !text-matrix-blue">CI/CD status</span>
                 <span className="inline-flex items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-dim">
@@ -139,7 +139,7 @@ export function Engineering() {
 
         {/* Under the hood */}
         <Reveal>
-          <div className="mt-6 rounded-[28px] border border-ivory/[0.08] bg-graphite/70 p-5 sm:p-7">
+          <div className="bento mt-6 p-5 sm:p-7" data-spot>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <span className="mono-label !text-matrix-blue">Under the hood</span>
               <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-dim">

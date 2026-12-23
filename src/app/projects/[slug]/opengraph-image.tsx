@@ -30,7 +30,7 @@ export default async function ProjectOpengraphImage({
 }) {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
-  const accent = project?.accent ?? "#00FF41";
+  const accent = project?.accent ?? "#c9ff3d";
   const title = project?.title ?? "Sohan Basa — Case Study";
   const subtitle = project?.subtitle ?? "Data Analytics · AI/ML · Software Development";
   const category = project?.category ?? "Case Study";
@@ -47,7 +47,7 @@ export default async function ProjectOpengraphImage({
           justifyContent: "space-between",
           position: "relative",
           padding: "58px 72px",
-          background: "linear-gradient(135deg, #141820 0%, #0b0d10 62%)",
+          background: "linear-gradient(135deg, #13131b 0%, #0b0b10 62%)",
         }}
       >
         <div
@@ -85,15 +85,15 @@ export default async function ProjectOpengraphImage({
                 width: 50,
                 height: 50,
                 borderRadius: 25,
-                border: "1px solid rgba(242,240,232,0.22)",
-                color: "#F2F0E8",
+                border: "1px solid rgba(243, 240, 232,0.22)",
+                color: "#f3f0e8",
                 fontSize: 20,
                 fontWeight: 600,
               }}
             >
               SB
             </div>
-            <div style={{ display: "flex", fontSize: 18, letterSpacing: 2, color: "#A3A8B3" }}>CASE STUDY</div>
+            <div style={{ display: "flex", fontSize: 18, letterSpacing: 2, color: "#b6b3c4" }}>CASE STUDY</div>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 18, letterSpacing: 2, color: accent }}>
             <div style={{ display: "flex", width: 10, height: 10, borderRadius: 5, background: accent }} />
@@ -108,14 +108,14 @@ export default async function ProjectOpengraphImage({
               fontSize: 74,
               lineHeight: 1.05,
               letterSpacing: -2.5,
-              color: "#F2F0E8",
+              color: "#f3f0e8",
               fontWeight: 500,
               maxWidth: 1020,
             }}
           >
             {title}
           </div>
-          <div style={{ display: "flex", fontSize: 30, marginTop: 18, color: "#A3A8B3" }}>{subtitle}</div>
+          <div style={{ display: "flex", fontSize: 30, marginTop: 18, color: "#b6b3c4" }}>{subtitle}</div>
         </div>
 
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", position: "relative" }}>
@@ -123,11 +123,11 @@ export default async function ProjectOpengraphImage({
             {results.map((r) => (
               <div key={r.label} style={{ display: "flex", flexDirection: "column", maxWidth: 210 }}>
                 <div style={{ display: "flex", fontSize: 30, fontWeight: 600, color: accent }}>{r.value}</div>
-                <div style={{ display: "flex", fontSize: 15, color: "#A3A8B3", marginTop: 4 }}>{r.label}</div>
+                <div style={{ display: "flex", fontSize: 15, color: "#b6b3c4", marginTop: 4 }}>{r.label}</div>
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", fontSize: 18, color: "#858B97" }}>Sohan Basa</div>
+          <div style={{ display: "flex", fontSize: 18, color: "#8b889c" }}>Sohan Basa</div>
         </div>
       </div>
     ),

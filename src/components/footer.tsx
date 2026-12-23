@@ -25,7 +25,7 @@ export function Footer() {
         <div className="grid gap-10 pb-12 lg:grid-cols-[1.2fr_0.7fr_0.7fr]">
           <div>
             <div className="flex items-center gap-3">
-              <span className="relative grid h-11 w-11 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.04] font-display text-[1.2rem] font-bold">
+              <span className="brand-mark relative grid h-11 w-11 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.04] text-[1.5rem]">
                 SB
               </span>
               <div>
@@ -91,10 +91,23 @@ export function Footer() {
                 Résumé
               </a>
             </div>
-            <a href="#top" className="mt-5 inline-flex min-h-11 items-center gap-2 font-mono text-[0.7rem] tracking-[0.16em] text-slate uppercase transition-colors hover:text-ivory">
+            <a
+              href={isHome ? "#top" : "#main-content"}
+              onClick={(event) => {
+                if (isHome) return;
+                event.preventDefault();
+                const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+              }}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 font-mono text-[0.7rem] tracking-[0.16em] text-slate uppercase transition-colors hover:text-ivory"
+            >
               Back to top <ArrowUp size={13} />
             </a>
           </div>
+        </div>
+
+        <div className="footer-wordmark-wrap border-t border-ivory/[0.08]" aria-hidden="true">
+          <span className="footer-wordmark">{profile.name}</span>
         </div>
 
         <div className="flex flex-col justify-between gap-2 border-t border-ivory/[0.08] pt-6 font-mono text-[0.7rem] leading-relaxed tracking-[0.14em] text-dim uppercase sm:flex-row">

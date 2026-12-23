@@ -15,10 +15,10 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           position: "relative",
-          background: "linear-gradient(140deg, #07331f 0%, #0b0d10 62%)",
+          background: "linear-gradient(140deg, #07331f 0%, #0b0b10 62%)",
         }}
       >
-        <div style={{ display: "flex", fontSize: 19, fontWeight: 700, letterSpacing: -1, color: "#F2F0E8" }}>S</div>
+        <div style={{ display: "flex", fontSize: 19, fontWeight: 700, letterSpacing: -1, color: "#f3f0e8" }}>S</div>
         <div
           style={{
             position: "absolute",
@@ -27,7 +27,7 @@ export default function Icon() {
             width: 4,
             height: 4,
             borderRadius: 2,
-            background: "#FFAA00",
+            background: "#ff7a52",
           }}
         />
       </div>

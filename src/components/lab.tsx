@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { ArrowUpRight, Pause, Play, RotateCcw } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/reveal";
 
 const workingOn = [
@@ -29,22 +29,30 @@ export function WorkingOn() {
                 id="working-on-title"
                 className="font-display font-bold text-[2.4rem] leading-[0.98] tracking-[-0.03em] sm:text-[3rem]"
               >
-                Currently building.
+                Currently <span className="editorial-accent">building.</span>
               </h2>
             </div>
             <ul className="lg:col-span-7">
               {workingOn.map((item, i) => (
                 <li
                   key={item}
-                  className="flex items-center gap-5 border-t border-ivory/[0.08] py-5 last:border-b"
+                  className="group relative overflow-hidden border-t border-ivory/[0.08] last:border-b"
                 >
-                  <span className="font-mono text-[0.64rem] tracking-[0.16em] text-dim">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="font-display text-[1.1rem] font-medium tracking-tight text-ivory sm:text-[1.3rem]">
-                    {item}
-                  </span>
-                  <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-matrix-amber" aria-hidden="true" />
+                  <div className="flex items-center gap-4 py-6 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:pl-3 sm:gap-6">
+                    <span className="font-mono text-[0.64rem] tracking-[0.16em] text-dim transition-colors group-hover:text-matrix-green">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-display text-[1.35rem] leading-tight font-semibold tracking-[-0.03em] text-ivory transition-colors group-hover:text-matrix-green sm:text-[1.85rem]">
+                      {item}
+                    </span>
+                    <span className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-ivory/12 text-dim transition-all duration-300 group-hover:border-matrix-green/60 group-hover:text-matrix-green">
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </span>
+                  </div>
+                  <span
+                    className="absolute bottom-0 left-0 h-px w-0 bg-gradient-to-r from-matrix-green via-matrix-blue to-matrix-amber transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:w-full"
+                    aria-hidden="true"
+                  />
                 </li>
               ))}
             </ul>
@@ -209,7 +217,7 @@ export function Lab() {
         <Reveal>
           <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
             {/* plot lives on a dark instrument panel for contrast and legibility */}
-            <div className="rounded-[28px] border border-ivory/10 bg-obsidian p-4 text-ivory shadow-[0_36px_80px_-46px_rgba(17,19,24,0.7)] sm:p-6">
+            <div className="rounded-[28px] border border-ivory/10 bg-obsidian p-4 text-ivory shadow-[0_36px_80px_-46px_rgba(17,17,22,0.7)] sm:p-6">
               <div className="mb-3 flex items-center justify-between px-1">
                 <span className="font-mono text-[0.62rem] tracking-[0.18em] text-dim uppercase">Linear regression · batch GD</span>
                 <span className="flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.12em] text-dim uppercase">
@@ -224,13 +232,13 @@ export function Lab() {
               >
                 <defs>
                   <linearGradient id="lab-line" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#00ff41" />
-                    <stop offset="100%" stopColor="#ffaa00" />
+                    <stop offset="0%" stopColor="#c9ff3d" />
+                    <stop offset="100%" stopColor="#ff7a52" />
                   </linearGradient>
                 </defs>
                 {[0, 1, 2, 3, 4].map((g) => (
                   <g key={g}>
-                    <line x1={PAD} x2={W - PAD} y1={sy(g)} y2={sy(g)} stroke="#f2f0e8" strokeOpacity="0.07" />
+                    <line x1={PAD} x2={W - PAD} y1={sy(g)} y2={sy(g)} stroke="#f3f0e8" strokeOpacity="0.07" />
                     <text x={6} y={sy(g) + 3} fontSize="8" fill="#6e7480" fontFamily="var(--font-mono)">
                       {g}
                     </text>
@@ -246,11 +254,11 @@ export function Lab() {
                         y1={sy(p.y)}
                         x2={sx(p.x)}
                         y2={sy(pred)}
-                        stroke="#00ff41"
+                        stroke="#c9ff3d"
                         strokeOpacity={Math.min(0.55, err * 0.4)}
                         strokeWidth="1"
                       />
-                      <circle cx={sx(p.x)} cy={sy(p.y)} r="3.4" fill="#ffaa00" fillOpacity="0.6" />
+                      <circle cx={sx(p.x)} cy={sy(p.y)} r="3.4" fill="#ff7a52" fillOpacity="0.6" />
                     </g>
                   );
                 })}

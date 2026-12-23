@@ -159,8 +159,18 @@ export function KeyboardShortcuts() {
         }
       }
     };
+    // The nav search pill asks this dialog to open.
+    const onOpenSearch = () => {
+      setOpen(false);
+      setQuery("");
+      setSearchOpen(true);
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("sb-open-search", onOpenSearch);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("sb-open-search", onOpenSearch);
+    };
   }, [open, searchOpen, isHome]);
 
   // Move focus into the shortcuts dialog; restore focus on close.

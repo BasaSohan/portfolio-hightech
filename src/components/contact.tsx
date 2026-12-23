@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { contactLinks, profile } from "@/data/content";
 import { Reveal } from "@/components/reveal";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
@@ -12,6 +12,52 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 export function Contact() {
   const root = useRef<HTMLElement>(null);
+  const emailRef = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<number | null>(null);
+  const [copied, setCopied] = useState<"idle" | "done" | "manual">("idle");
+
+  const copyEmail = async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      ok = true;
+    } catch {
+      // Fallback for browsers that block the async clipboard API.
+      try {
+        const area = document.createElement("textarea");
+        area.value = profile.email;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        ok = document.execCommand("copy");
+        area.remove();
+      } catch {
+        ok = false;
+      }
+    }
+    if (!ok) {
+      // Copy is still blocked: select the address so the visitor can copy it.
+      const node = emailRef.current;
+      if (!node) return;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    setCopied(ok ? "done" : "manual");
+    if (ok && typeof navigator.vibrate === "function") navigator.vibrate(8);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopied("idle"), 1800);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   // Slow drift of the background glow as the closing section passes through.
   useEffect(() => {
@@ -57,7 +103,7 @@ export function Contact() {
             <span className="mono-label text-slate">Contact</span>
           </div>
           <h2 id="contact-title" className="max-w-[16ch] font-display font-bold text-[clamp(2.9rem,7.4vw,6.6rem)] leading-[0.9] tracking-[-0.03em] text-ivory">
-            Let&apos;s build something <span className="text-matrix-blue">that works.</span>
+            Let&apos;s build something <span className="editorial-accent text-gradient inline-block">that works.</span>
           </h2>
           <p className="mt-7 max-w-xl text-[1rem] leading-[1.75] text-muted">
             I am open to internships and entry-level roles in data analytics, AI/ML and software development. Send a message and I
@@ -67,7 +113,7 @@ export function Contact() {
 
         <div className="mt-14 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <Reveal y={32}>
-            <div className="card flex h-full flex-col justify-between p-7 sm:p-9 md:p-10">
+            <div className="card flex h-full flex-col justify-between p-7 sm:p-9 md:p-10" data-spot>
               <div>
                 <div className="mb-5 flex items-center gap-2 font-mono text-[0.66rem] tracking-[0.16em] text-matrix-blue uppercase">
                   <span className="eyebrow-dot" aria-hidden="true" /> Best way to reach me
@@ -77,12 +123,25 @@ export function Contact() {
                   className="group inline-flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2 py-1 font-display text-[1.7rem] font-bold leading-[1.05] tracking-[-0.03em] text-ivory transition-colors hover:text-matrix-green sm:text-[2.35rem]"
                 >
                   <Mail size={24} className="text-matrix-blue" />
-                  <span className="contact-email">{profile.email}</span>
+                  <span ref={emailRef} className="contact-email">
+                    {profile.email}
+                  </span>
                   <ArrowUpRight
                     size={22}
                     className="text-dim transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-matrix-green"
                   />
                 </a>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  aria-label="Copy email address"
+                  className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-ivory/12 bg-ivory/[0.03] px-3.5 font-mono text-[0.62rem] tracking-[0.14em] text-slate uppercase transition-colors hover:border-matrix-green/50 hover:text-matrix-green"
+                >
+                  {copied === "done" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                  <span aria-live="polite">
+                    {copied === "done" ? "Email copied" : copied === "manual" ? "Press Ctrl/⌘+C" : "Copy email"}
+                  </span>
+                </button>
                 <p className="mt-5 max-w-md text-[0.94rem] leading-[1.75] text-muted">
                   Based in {profile.location}. I reply to every professional message, and I am happy to share code walkthroughs or
                   references from my projects.
@@ -112,6 +171,7 @@ export function Contact() {
                     target="_blank"
                     rel="noreferrer"
                     className="card group flex items-center justify-between gap-4 p-6"
+                    data-spot
                   >
                     <div className="flex items-center gap-4">
                       <span className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.04] text-ivory">

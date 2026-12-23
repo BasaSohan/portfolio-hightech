@@ -16,7 +16,7 @@ export const skillCategories: SkillCategory[] = [
     id: "languages",
     name: "Programming Languages",
     short: "Languages",
-    color: "#00FF41",
+    color: "#c9ff3d",
     tagline: "Core languages used across every project",
     description:
       "Python for data and ML, Java for Spring services, SQL for data work, and JavaScript / TypeScript for web applications.",
@@ -26,7 +26,7 @@ export const skillCategories: SkillCategory[] = [
     id: "frontend",
     name: "Frontend Development",
     short: "Frontend",
-    color: "#00D1A0",
+    color: "#4de8b0",
     tagline: "Interfaces, state and styling",
     description:
       "React and Next.js App Router interfaces, typed state with Redux Toolkit, React Query and Zustand, styled with Tailwind CSS.",
@@ -36,7 +36,7 @@ export const skillCategories: SkillCategory[] = [
     id: "backend",
     name: "Backend Development",
     short: "Backend",
-    color: "#0055FF",
+    color: "#7a6bff",
     tagline: "APIs, services and event-driven systems",
     description:
       "Spring Boot and Spring Cloud services, Express REST APIs, JWT auth, service discovery, Kafka messaging and typed Feign clients.",
@@ -58,7 +58,7 @@ export const skillCategories: SkillCategory[] = [
     id: "ai",
     name: "Artificial Intelligence",
     short: "AI",
-    color: "#2F9BFF",
+    color: "#58c7ff",
     tagline: "Applied AI across vision, language and data",
     description:
       "Applied computer vision, natural language processing and machine learning, plus completed LinkedIn Learning courses in generative AI.",
@@ -68,7 +68,7 @@ export const skillCategories: SkillCategory[] = [
     id: "ml",
     name: "Machine Learning",
     short: "ML",
-    color: "#FFAA00",
+    color: "#ff7a52",
     tagline: "Models, imbalance handling and forecasting",
     description:
       "scikit-learn pipelines for classification and regression, imbalance strategies, clustering, dimensionality reduction and time-series forecasting.",
@@ -88,7 +88,7 @@ export const skillCategories: SkillCategory[] = [
     id: "deep-learning",
     name: "Deep Learning",
     short: "Deep Learning",
-    color: "#FF4D4D",
+    color: "#ff5c7a",
     tagline: "Video and sequence models",
     description:
       "Built the MAVEN ASD detection model: a MobileNetV3-Small backbone, a 2-layer Bidirectional LSTM and multi-head self-attention.",
@@ -98,7 +98,7 @@ export const skillCategories: SkillCategory[] = [
     id: "databases",
     name: "Databases",
     short: "Databases",
-    color: "#00A884",
+    color: "#3dd6ad",
     tagline: "Relational storage and caching",
     description:
       "PostgreSQL 16 schemas with UUIDs and indexes, Redis 7 for cache, sessions and rate limits, and PL/pgSQL in the Lenword backend.",
@@ -108,7 +108,7 @@ export const skillCategories: SkillCategory[] = [
     id: "cloud",
     name: "Cloud & DevOps",
     short: "Cloud & DevOps",
-    color: "#66CCFF",
+    color: "#7fd4ff",
     tagline: "Build, ship and observe",
     description:
       "Docker and Compose for local and production stacks, AWS EKS deployments with GitHub Actions, Nginx, Flyway migrations and observability tools.",
@@ -130,7 +130,7 @@ export const skillCategories: SkillCategory[] = [
     id: "analytics",
     name: "Data Analytics",
     short: "Data Analytics",
-    color: "#00BFA6",
+    color: "#3dd6ad",
     tagline: "From raw data to decisions",
     description:
       "Exploratory analysis, cleaning pipelines, visualisation and dashboards built with Pandas, NumPy, Matplotlib, Jupyter, Power BI, Tableau and Excel.",
@@ -151,7 +151,7 @@ export const skillCategories: SkillCategory[] = [
     id: "tools",
     name: "Developer Tools",
     short: "Dev Tools",
-    color: "#7BD88F",
+    color: "#9be6a9",
     tagline: "Everyday engineering toolkit",
     description:
       "Version control, testing, API documentation and build tooling used across the repositories.",

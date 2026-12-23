@@ -1,23 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Download, Mail } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { profile } from "@/data/content";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
-import { SceneBoundary, supportsWebGL } from "@/components/three/scene-boundary";
 import { useIntroDone } from "@/components/providers/lenis-provider";
 import { Magnetic } from "@/components/motion/magnetic";
-import { isLowPowerDevice, prefersReducedMotion } from "@/lib/motion";
-import { useFocusMode } from "@/lib/focus-mode";
-import { useCodeMode } from "@/lib/code-mode";
-
-const HeroScene = dynamic(() => import("@/components/three/hero-scene"), {
-  ssr: false,
-});
+import { HeroField } from "@/components/hero-field";
+import { prefersReducedMotion } from "@/lib/motion";
 
 /** Counts a hero stat from 0 with zero padding kept, once the intro is done. */
 function HeroStat({ value, start }: { value: string; start: boolean }) {
@@ -51,85 +44,27 @@ export function Hero() {
   const root = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const introDone = useIntroDone();
-  const [mountScene, setMountScene] = useState(false);
-  const [sceneVisible, setSceneVisible] = useState(false);
-  const [sceneActive, setSceneActive] = useState(true);
-  const [focusMode] = useFocusMode();
-  const [codeMode] = useCodeMode();
-  const sceneShell = useRef<HTMLDivElement>(null);
-  // 0 → 1 scroll progress shared with the particle field in the 3D scene.
-  const fieldProgress = useRef(0);
-  const handleSceneReady = useCallback(() => setSceneVisible(true), []);
+  const [localTime, setLocalTime] = useState("");
 
-  // Stop the WebGL loop while the hero is scrolled out of view.
+  // Live clock for the hero status strip (Hyderabad, IST).
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setSceneActive(entry.isIntersecting),
-      { threshold: 0.02 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // Mount the WebGL scene only after first paint, when the viewport is idle,
-  // and only on desktop. Tablets and phones keep the light CSS backdrop so the
-  // core never sits behind the headline.
-  useEffect(() => {
-    if (reduced || focusMode || codeMode) {
-      setSceneVisible(false);
-      setMountScene(false);
-      return;
-    }
-    const smallScreen = window.matchMedia("(max-width: 1023px)");
-    if (smallScreen.matches || isLowPowerDevice() || !supportsWebGL()) return;
-
-    let cancelled = false;
-    const start = () => {
-      if (!cancelled) setMountScene(true);
-    };
-    const w = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    let idleId = 0;
-    let timeoutId = 0;
-    if (w.requestIdleCallback) {
-      idleId = w.requestIdleCallback(start, { timeout: 1400 });
-    } else {
-      timeoutId = window.setTimeout(start, 500);
-    }
-
-    const onChange = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        setSceneVisible(false);
-        setMountScene(false);
-      } else if (!isLowPowerDevice() && supportsWebGL()) {
-        // Desktop again: bring the scene back without a reload.
-        setMountScene(true);
+    const tick = () => {
+      try {
+        setLocalTime(
+          new Intl.DateTimeFormat("en-IN", {
+            timeZone: "Asia/Kolkata",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          }).format(new Date()),
+        );
+      } catch {
+        setLocalTime("");
       }
     };
-    smallScreen.addEventListener("change", onChange);
-    return () => {
-      cancelled = true;
-      if (idleId && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
-      if (timeoutId) window.clearTimeout(timeoutId);
-      smallScreen.removeEventListener("change", onChange);
-    };
-  }, [reduced, focusMode, codeMode]);
-
-  // If the GPU drops the WebGL context, stop the scene and keep the CSS fallback.
-  useEffect(() => {
-    const el = sceneShell.current;
-    if (!el) return;
-    const onLost = (event: Event) => {
-      event.preventDefault();
-      setSceneVisible(false);
-      setMountScene(false);
-    };
-    el.addEventListener("webglcontextlost", onLost, true);
-    return () => el.removeEventListener("webglcontextlost", onLost, true);
+    tick();
+    const id = window.setInterval(tick, 30000);
+    return () => window.clearInterval(id);
   }, []);
 
   // Hero entrance: two beats only. The name rises, then the content block
@@ -156,7 +91,6 @@ export function Hero() {
       }
 
       // Smooth hand-off into About: content lifts and softens slightly as the hero leaves.
-      // The same trigger writes scroll progress for the particle field.
       gsap.to(".hero-parallax", {
         yPercent: -6,
         opacity: 0.35,
@@ -166,9 +100,6 @@ export function Hero() {
           start: "top top",
           end: "bottom top",
           scrub: 0.5,
-          onUpdate: (self) => {
-            fieldProgress.current = self.progress;
-          },
         },
       });
     }, root);
@@ -180,48 +111,37 @@ export function Hero() {
 
   return (
     <section id="top" ref={root} className="hero-wrap" aria-label="Introduction">
-      {/* static backdrop (also the reduced-motion / no-WebGL fallback) */}
+      {/* static backdrop (also the reduced-motion fallback) */}
       <div className="hero-fallback" aria-hidden="true" />
       <div className="hero-mobile-art lg:hidden" aria-hidden="true" />
       <div className="hero-mobile-clusters lg:hidden" aria-hidden="true" />
-      {/* CSS glows hand over to the WebGL volumetric lights when the scene is up. */}
-      <div className={`hero-glow hero-glow-green ${sceneVisible ? "is-3d" : ""}`} aria-hidden="true" />
-      <div className={`hero-glow hero-glow-blue ${sceneVisible ? "is-3d" : ""}`} aria-hidden="true" />
       <div className="bg-grid absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="hero-vignette absolute inset-0" aria-hidden="true" />
-
-      {/* 3D centrepiece */}
-      <div
-        ref={sceneShell}
-        className="hero-canvas-shell pointer-events-none absolute inset-0 lg:left-[46%]"
-        style={{
-          opacity: sceneVisible ? 1 : 0,
-          transform: sceneVisible ? "scale(1)" : "scale(1.05)",
-          transition: "opacity 1.8s ease, transform 2.2s cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
-        aria-hidden="true"
-      >
-        {mountScene && (
-          <SceneBoundary onError={() => setSceneVisible(false)}>
-            <div className="hero-canvas">
-              <HeroScene onReady={handleSceneReady} active={sceneActive && !focusMode && !codeMode} progress={fieldProgress} />
-            </div>
-          </SceneBoundary>
-        )}
-      </div>
+      {/* The single hero animation: aurora light and drifting motes behind the name. */}
+      <HeroField />
 
       {/* content */}
       <div className="container-x hero-parallax relative z-10">
         <div className="max-w-[760px] [perspective:900px]">
-          <div className="hero-reveal hero-badge mb-5">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-matrix-amber opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-matrix-amber" />
+          <div className="hero-reveal mb-6 flex flex-wrap items-center gap-3">
+            <span
+              className="relative inline-flex shrink-0 rounded-full p-[2px] shadow-[0_0_28px_-8px_rgba(201,255,61,0.55)]"
+              style={{ background: "conic-gradient(from 140deg, #c9ff3d, #7a6bff, #ff7a52, #c9ff3d)" }}
+            >
+              <span className="relative grid h-12 w-12 place-items-center overflow-hidden rounded-full border-2 border-obsidian bg-panel font-display text-sm font-semibold tracking-[0.04em] text-ivory sm:h-14 sm:w-14">
+                {profile.initials}
+              </span>
             </span>
-            <span className="mono-label !text-[0.64rem] text-ivory/85">B.Tech CSE @ KMIT · Hyderabad</span>
-            <span className="hidden items-center gap-2.5 sm:inline-flex">
-              <span className="h-3 w-px bg-ivory/20" aria-hidden="true" />
-              <span className="mono-label !text-[0.64rem] text-matrix-blue">Open to opportunities</span>
+            <span className="hero-badge">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-matrix-amber opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-matrix-amber" />
+              </span>
+              <span className="mono-label !text-[0.64rem] text-ivory/85">B.Tech CSE @ KMIT · Hyderabad</span>
+              <span className="hidden items-center gap-2.5 sm:inline-flex">
+                <span className="h-3 w-px bg-ivory/20" aria-hidden="true" />
+                <span className="mono-label !text-[0.64rem] text-matrix-blue">Open to opportunities</span>
+              </span>
             </span>
           </div>
 
@@ -239,7 +159,6 @@ export function Hero() {
                   {ch}
                 </span>
               ))}
-              <span className="hero-name-dot" />
             </span>
           </h1>
 
@@ -327,9 +246,12 @@ export function Hero() {
             </span>
           </span>
         </a>
-        <span className="mono-label hidden !text-[0.62rem] text-dim xl:inline-flex">
-          Move cursor to turn the core
-        </span>
+        <div className="flex items-center gap-5">
+          <span className="pointer-events-auto hidden items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-slate lg:inline-flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-matrix-green shadow-[0_0_10px_#c9ff3d]" aria-hidden="true" />
+            Hyderabad · IST {localTime || "--:--"}
+          </span>
+        </div>
       </div>
     </section>
   );

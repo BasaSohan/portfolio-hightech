@@ -62,7 +62,13 @@ export function SectionHeading({
   const words = title.split(" ");
   const light = tone === "light";
   return (
-    <div className={`max-w-3xl ${className ?? "mb-12 md:mb-16"}`}>
+    <div className={`relative max-w-3xl ${className ?? "mb-12 md:mb-16"}`}>
+      <span
+        aria-hidden="true"
+        className={`sec-watermark hidden xl:block ${light ? "sec-watermark-light" : ""}`}
+      >
+        {index}
+      </span>
       <motion.div
         className="mb-5 flex items-center gap-3"
         initial={reduced ? false : { opacity: 0, y: 10 }}
@@ -76,11 +82,20 @@ export function SectionHeading({
           aria-hidden="true"
         />
         <span className={`mono-label ${light ? "text-ash" : "text-slate"}`}>{eyebrow}</span>
+        <span
+          className={`h-px min-w-6 flex-1 ${light ? "bg-carbon/12" : "bg-ivory/10"}`}
+          aria-hidden="true"
+        />
       </motion.div>
 
       {reduced ? (
         <h2 id={id} className="sec-title">
-          {title}
+          {words.map((word, i) => (
+            <span key={`${word}-${i}`}>
+              {i === words.length - 1 ? <span className="editorial-accent">{word}</span> : word}
+              {i < words.length - 1 ? " " : ""}
+            </span>
+          ))}
         </h2>
       ) : (
         // The observer sits on the unclipped heading. The masked words start
@@ -97,7 +112,7 @@ export function SectionHeading({
             <span key={`${word}-${i}`}>
               <span className="inline-block overflow-hidden pb-[0.1em] align-bottom">
                 <motion.span
-                  className="inline-block"
+                  className={`inline-block ${i === words.length - 1 ? "editorial-accent" : ""}`}
                   variants={{
                     hidden: { y: "112%" },
                     show: { y: "0%", transition: { duration: 0.85, delay: i * 0.05, ease: EASE_OUT } },

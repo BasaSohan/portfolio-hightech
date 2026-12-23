@@ -15,7 +15,7 @@ export default function AppleIcon() {
           alignItems: "center",
           justifyContent: "center",
           position: "relative",
-          background: "linear-gradient(145deg, #07331f 0%, #0b0d10 66%)",
+          background: "linear-gradient(145deg, #07331f 0%, #0b0b10 66%)",
         }}
       >
         <div
@@ -26,10 +26,10 @@ export default function AppleIcon() {
             width: 144,
             height: 144,
             borderRadius: 72,
-            border: "1px solid rgba(0, 255, 65, 0.3)",
+            border: "1px solid rgba(201, 255, 61, 0.3)",
           }}
         />
-        <div style={{ display: "flex", fontSize: 62, fontWeight: 600, letterSpacing: -4, color: "#F2F0E8" }}>SB</div>
+        <div style={{ display: "flex", fontSize: 62, fontWeight: 600, letterSpacing: -4, color: "#f3f0e8" }}>SB</div>
         <div
           style={{
             position: "absolute",
@@ -38,7 +38,7 @@ export default function AppleIcon() {
             width: 10,
             height: 10,
             borderRadius: 5,
-            background: "#FFAA00",
+            background: "#ff7a52",
           }}
         />
       </div>

@@ -386,19 +386,19 @@ function Core() {
       <group ref={ref}>
         <mesh raycast={noRaycast}>
           <icosahedronGeometry args={[0.42, 1]} />
-          <meshBasicMaterial color="#00ff41" wireframe transparent opacity={0.62} toneMapped={false} />
+          <meshBasicMaterial color="#c9ff3d" wireframe transparent opacity={0.62} toneMapped={false} />
         </mesh>
         <mesh raycast={noRaycast}>
           <sphereGeometry args={[0.15, 24, 24]} />
-          <meshBasicMaterial color="#f2f0e8" toneMapped={false} />
+          <meshBasicMaterial color="#f3f0e8" toneMapped={false} />
         </mesh>
         <mesh raycast={noRaycast} rotation={[1.3, 0.3, 0]}>
           <torusGeometry args={[0.92, 0.008, 8, 160]} />
-          <meshBasicMaterial color="#ffaa00" transparent opacity={0.45} toneMapped={false} />
+          <meshBasicMaterial color="#ff7a52" transparent opacity={0.45} toneMapped={false} />
         </mesh>
         <mesh raycast={noRaycast} rotation={[0.6, 0.9, 0.4]}>
           <torusGeometry args={[1.25, 0.006, 8, 160]} />
-          <meshBasicMaterial color="#0055ff" transparent opacity={0.34} toneMapped={false} />
+          <meshBasicMaterial color="#7a6bff" transparent opacity={0.34} toneMapped={false} />
         </mesh>
       </group>
     </a.group>
@@ -510,8 +510,8 @@ export default function SkillsScene({
         onHoverSkill={onHoverSkill}
         labelsRef={labelsRef}
       />
-      <Sparkles count={54} scale={[9.5, 6, 7]} size={1.7} speed={0.2} opacity={0.3} color="#00ff41" />
-      <Sparkles count={26} scale={[9.5, 6, 7]} size={1.4} speed={0.15} opacity={0.24} color="#ffaa00" />
+      <Sparkles count={54} scale={[9.5, 6, 7]} size={1.7} speed={0.2} opacity={0.3} color="#c9ff3d" />
+      <Sparkles count={26} scale={[9.5, 6, 7]} size={1.4} speed={0.15} opacity={0.24} color="#ff7a52" />
       {!isSimpleView ? (
         <OrbitControls
           makeDefault

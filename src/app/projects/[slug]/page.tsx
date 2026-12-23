@@ -64,7 +64,7 @@ function SectionHead({
 }) {
   return (
     <div className="mb-6 flex items-center gap-3">
-      <span className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-[#5596ff]">{index}</span>
+      <span className="font-mono text-[0.64rem] uppercase tracking-[0.18em] text-matrix-blue">{index}</span>
       <span className="h-px w-6 bg-ivory/20" aria-hidden="true" />
       {icon}
       <h2 className="font-display text-[1.8rem] font-bold leading-none tracking-[-0.03em] sm:text-[2.2rem]">{title}</h2>
@@ -170,7 +170,7 @@ export default async function ProjectPage({
               style={{ viewTransitionName: "project-cover" }}
             >
               <ProjectVisual project={project} />
-              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,13,16,0.92)_100%)]" aria-hidden="true" />
+              <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,11,16,0.92)_100%)]" aria-hidden="true" />
               <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
                 <div className="glass grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl px-4 py-4 sm:grid-cols-4 sm:px-6">
                   {project.results.map((r) => (
@@ -391,7 +391,7 @@ export default async function ProjectPage({
                     {cs.gallery.map((g, i) => (
                       <Reveal key={g.src} delay={(i % 2) * 0.05}>
                         <figure>
-                          <a href={g.src} target="_blank" rel="noreferrer" className="gallery-item relative block aspect-[16/10] bg-[#0e1116]" aria-label={`Open larger image: ${g.caption}`}>
+                          <a href={g.src} target="_blank" rel="noreferrer" className="gallery-item relative block aspect-[16/10] bg-[#101017]" aria-label={`Open larger image: ${g.caption}`}>
                             <Image
                               src={g.src}
                               alt={g.caption}

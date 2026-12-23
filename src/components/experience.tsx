@@ -123,7 +123,7 @@ export function Experience() {
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
             <div className="mb-8 flex items-center justify-between border-b border-carbon/15 pb-4">
               <h3 className="flex items-center gap-2.5 font-mono text-[0.66rem] tracking-[0.18em] text-matrix-green-ink uppercase">
                 <span className="h-1.5 w-1.5 rounded-full bg-matrix-green-ink" aria-hidden="true" />
@@ -137,7 +137,7 @@ export function Experience() {
             <div className="space-y-3">
               {education.map((ed, i) => (
                 <Reveal key={ed.school} delay={i * 0.08} y={26}>
-                  <div className="card-light p-5">
+                  <div className="card-light p-5" data-spot data-spot-light="">
                     <div className="mb-2 font-mono text-[0.66rem] tracking-[0.12em] text-matrix-green-ink uppercase">{ed.period}</div>
                     <div className="font-display text-[1.02rem] font-medium leading-snug tracking-tight text-carbon">
                       {ed.school}
@@ -149,7 +149,7 @@ export function Experience() {
             </div>
 
             <Reveal delay={0.15}>
-              <div className="mt-7 rounded-[26px] bg-obsidian p-6 text-ivory">
+              <div className="mt-7 rounded-[26px] bg-obsidian p-6 text-ivory shadow-[0_30px_70px_-42px_rgba(17,17,22,0.8)]" data-spot>
                 <div className="mb-4 flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.18em] text-matrix-blue uppercase">
                   <span className="eyebrow-dot" aria-hidden="true" /> Milestones
                 </div>

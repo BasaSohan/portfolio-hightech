@@ -16,10 +16,10 @@ import * as THREE from "three";
 
 const damp = THREE.MathUtils.damp;
 
-const GREEN = "#00ff41";
-const BLUE = "#0055ff";
-const IVORY = "#f2f0e8";
-const AMBER = "#ffaa00";
+const GREEN = "#c9ff3d";
+const BLUE = "#7a6bff";
+const IVORY = "#f3f0e8";
+const AMBER = "#ff7a52";
 
 interface OrbitNode {
   radius: number;
@@ -138,13 +138,13 @@ function SignalCore({ pointerX, pointerY }: { pointerX: MotionValue<number>; poi
       <mesh ref={core}>
         <icosahedronGeometry args={[0.66, 1]} />
         <meshPhysicalMaterial
-          color="#04160f"
+          color="#0a0b14"
           metalness={0.92}
           roughness={0.16}
           clearcoat={1}
           clearcoatRoughness={0.08}
           envMapIntensity={1.5}
-          emissive="#003b1f"
+          emissive="#20301a"
           emissiveIntensity={0.45}
           flatShading
         />
@@ -488,7 +488,7 @@ export default function HeroScene({
       <AdaptiveEvents />
 
       {/* Studio lighting built from coloured light panels (no external HDRI). */}
-      <ambientLight intensity={0.26} color="#7fd8ff" />
+      <ambientLight intensity={0.26} color="#b9adff" />
       <spotLight position={[4, 6, 5]} angle={0.45} penumbra={1} intensity={1.3} color="#ffffff" />
       <pointLight position={[-4, -2, 3]} intensity={0.8} color={GREEN} />
 
@@ -496,7 +496,7 @@ export default function HeroScene({
         <Lightformer form="rect" intensity={5.5} color={IVORY} position={[0, 5, 2]} scale={[10, 2.2, 1]} />
         <Lightformer form="circle" intensity={8} color={GREEN} position={[-6, 1, 2]} scale={6} />
         <Lightformer form="circle" intensity={6} color={BLUE} position={[6, -1, 3]} scale={5} />
-        <Lightformer form="rect" intensity={2.2} color="#06303a" position={[0, -5, 2]} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={2.2} color="#1a1740" position={[0, -5, 2]} scale={[10, 3, 1]} />
         <Lightformer form="circle" intensity={2.4} color={AMBER} position={[5, 3, -5]} scale={2.2} />
       </Environment>
 
@@ -514,7 +514,7 @@ export default function HeroScene({
         blur={2.8}
         far={4.2}
         resolution={384}
-        color="#00141a"
+        color="#0a0b14"
       />
 
       {/* Sparse atmospheric dust */}

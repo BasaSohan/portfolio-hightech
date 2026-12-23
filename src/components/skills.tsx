@@ -191,6 +191,29 @@ export function Skills() {
           </Reveal>
         </div>
 
+        {/* Category pills for phones and tablets, where the side rail is hidden. */}
+        <div className="mb-4 flex gap-2 overflow-x-auto pb-1 lg:hidden" role="group" aria-label="Skill categories">
+          {skillCategories.map((cat) => {
+            const isActive = cat.id === active.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => select(cat.id)}
+                aria-pressed={isActive}
+                className="shrink-0 rounded-full border px-3.5 py-2 font-mono text-[0.62rem] tracking-[0.12em] uppercase transition-colors"
+                style={
+                  isActive
+                    ? { borderColor: `${cat.color}88`, background: `${cat.color}1c`, color: "#f3f0e8" }
+                    : { borderColor: "rgba(243,240,232,0.12)", color: "var(--color-slate)" }
+                }
+              >
+                {cat.name}
+              </button>
+            );
+          })}
+        </div>
+
         <Reveal scale={0.96}>
           <div className="skills-universe">
             {/* category rail (desktop) */}
@@ -210,7 +233,7 @@ export function Skills() {
                         ? {
                             background: `linear-gradient(90deg, ${cat.color}22, ${cat.color}08)`,
                             borderColor: `${cat.color}44`,
-                            color: "#f2f0e8",
+                            color: "#f3f0e8",
                           }
                         : undefined
                     }
@@ -230,7 +253,7 @@ export function Skills() {
               data-3d={show3d}
             >
               <div
-                className="absolute inset-0 bg-[radial-gradient(ellipse_58%_58%_at_50%_46%,rgba(0,85,255,0.16),transparent_70%)]"
+                className="absolute inset-0 bg-[radial-gradient(ellipse_58%_58%_at_50%_46%,rgba(122,107,255,0.16),transparent_70%)]"
                 aria-hidden="true"
               />
               <div className="bg-grid absolute inset-0 opacity-40" aria-hidden="true" />

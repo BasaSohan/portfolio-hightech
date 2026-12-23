@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { BookOpen, Download, Menu, X } from "lucide-react";
+import { BookOpen, Download, Menu, Search, X } from "lucide-react";
 import { profile } from "@/data/content";
 import { useFocusMode } from "@/lib/focus-mode";
 import { inViewportBand } from "@/lib/viewport";
@@ -67,17 +67,28 @@ export function Nav() {
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
     if (!sections.length) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: "-35% 0px -55% 0px", threshold: [0.01, 0.15, 0.4] },
-    );
+    // Only the link whose section spans the reading line is highlighted, so
+    // the pill clears while passing through the sections without a link
+    // (Engineering, Achievements, Lab) instead of sticking to the last one.
+    const update = () => {
+      const line = window.innerHeight * 0.4;
+      const current = sections.find((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.top <= line && rect.bottom > line;
+      });
+      setActive(current ? current.id : "");
+    };
+    const observer = new IntersectionObserver(update, {
+      rootMargin: "-40% 0px -60% 0px",
+      threshold: 0,
+    });
     sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    update();
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
   }, [isHome]);
 
   useEffect(() => {
@@ -187,9 +198,9 @@ export function Nav() {
           aria-label="Main navigation"
         >
           <Link href="/" onClick={onLogoClick} className="group -my-1 flex shrink-0 items-center gap-2.5 py-1 pr-1">
-            <span className="relative grid h-9 w-9 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.05] font-display text-[1.05rem] font-bold leading-none text-ivory transition-colors group-hover:border-matrix-green/70">
+            <span className="brand-mark relative grid h-9 w-9 place-items-center rounded-full border border-ivory/15 bg-ivory/[0.05] text-[1.35rem] text-ivory transition-colors group-hover:border-matrix-green/70">
               SB
-              <span className="absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-matrix-amber shadow-[0_0_10px_#ffaa00]" />
+              <span className="absolute right-0 top-0 h-1.5 w-1.5 rounded-full bg-matrix-amber shadow-[0_0_10px_#ff7a52]" />
             </span>
             <span className="hidden font-display text-[0.92rem] font-medium tracking-tight text-ivory sm:inline">
               Sohan Basa
@@ -223,6 +234,28 @@ export function Nav() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="nav-search hidden xl:inline-flex"
+              aria-label="Quick search: sections and projects (Control or Command + K)"
+              title="Quick search · Ctrl/⌘ K"
+              onClick={() => window.dispatchEvent(new Event("sb-open-search"))}
+            >
+              <Search size={13} aria-hidden="true" />
+              <span>Search</span>
+              <kbd className="nav-kbd">⌘K</kbd>
+            </button>
+            <span className="xl:hidden">
+              <button
+                type="button"
+                className="nav-icon-btn"
+                aria-label="Quick search: sections and projects"
+                title="Quick search · Ctrl/⌘ K"
+                onClick={() => window.dispatchEvent(new Event("sb-open-search"))}
+              >
+                <Search size={16} />
+              </button>
+            </span>
             <span className="hidden sm:block">
               <a href={hrefFor("contact")} className="nav-talk" title="Keyboard: ← → move between sections, ? shows all shortcuts">
                 Let&apos;s talk
@@ -287,6 +320,16 @@ export function Nav() {
             ))}
           </ul>
           <div className="flex flex-wrap gap-2 border-t border-ivory/[0.07] px-5 py-4">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                window.dispatchEvent(new Event("sb-open-search"));
+              }}
+              className="btn btn-ghost !py-2.5 text-xs"
+            >
+              <Search size={14} /> Search
+            </button>
             <a href={hrefFor("contact")} onClick={() => setOpen(false)} className="btn btn-primary btn-sheen !py-2.5 text-xs">
               Let&apos;s talk
             </a>

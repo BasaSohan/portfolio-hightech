@@ -8,12 +8,14 @@ import { Achievements } from "@/components/achievements";
 import { Lab, WorkingOn } from "@/components/lab";
 import { Contact } from "@/components/contact";
 import { LenisProvider } from "@/components/providers/lenis-provider";
+import { Marquee } from "@/components/marquee";
 
 export default function Home() {
   return (
     <LenisProvider>
       <main id="main-content" tabIndex={-1}>
         <Hero />
+        <Marquee />
         <Engineering />
         <div className="hairline" aria-hidden="true" />
         <About />

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
@@ -8,6 +9,8 @@ import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
 import { CodeMode } from "@/components/code-mode";
 import { Haptics } from "@/components/motion/haptics";
 import { ScrollEffects } from "@/components/motion/scroll-effects";
+import { SectionRail } from "@/components/section-rail";
+import { ScrollUI } from "@/components/scroll-ui";
 
 const plexSans = IBM_Plex_Sans({
   subsets: ["latin"],
@@ -22,10 +25,27 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
+// College Regular (Matthew Welch, free font) for the hero name on the home page.
+const college = localFont({
+  src: "./fonts/college.ttf",
+  weight: "400",
+  style: "normal",
+  variable: "--font-college",
+  display: "swap",
+});
+
 const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-ibm-plex-mono",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -78,7 +98,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0D10",
+  themeColor: "#0b0b10",
   width: "device-width",
   initialScale: 1,
 };
@@ -94,11 +114,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plexSans.variable} ${spaceGrotesk.variable} ${plexMono.variable}`}
+      className={`${plexSans.variable} ${spaceGrotesk.variable} ${college.variable} ${plexMono.variable} ${instrumentSerif.variable}`}
       suppressHydrationWarning
     >
       <body className="font-body bg-obsidian text-ivory antialiased">
         <script dangerouslySetInnerHTML={{ __html: focusModeScript }} />
+        <div className="site-grain" aria-hidden="true" />
+        <ScrollUI />
         <CustomCursor />
         <KeyboardShortcuts />
         <CodeMode />
@@ -111,6 +133,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <Nav />
+        <SectionRail />
         {children}
         <Footer />
       </body>

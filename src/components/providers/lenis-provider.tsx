@@ -8,11 +8,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE_OUT, isLowPowerDevice, prefersReducedMotion } from "@/lib/motion";
+import { profile } from "@/data/content";
 
 const IntroContext = createContext(true);
 
@@ -23,8 +25,48 @@ export function useIntroDone() {
 
 const INTRO_KEY = "sb-intro-seen";
 
-function IntroCurtain() {
+/** One word of the intro name: each letter rises out of a masked line. */
+function IntroWord({ text, italic, delay }: { text: string; italic?: boolean; delay: number }) {
   return (
+    <span className="intro-word">
+      {text.split("").map((ch, i) => (
+        <motion.span
+          key={`${ch}-${i}`}
+          className={`ch ${italic ? "it" : ""}`}
+          initial={{ y: "112%" }}
+          animate={{ y: "0%" }}
+          transition={{ duration: 0.75, delay: delay + i * 0.035, ease: EASE_OUT }}
+        >
+          {ch}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+function IntroCounter() {
+  const [pct, setPct] = useState(0);
+  useEffect(() => {
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1000);
+      setPct(Math.round((1 - Math.pow(1 - t, 3)) * 100));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <span className="intro-count">{String(pct).padStart(3, "0")}%</span>;
+}
+
+function IntroCurtain() {
+  // Portalled to <body>: the provider lives inside <main>, whose clipping
+  // context would otherwise let the fixed nav pill and section rail paint on
+  // top of the curtain.
+  const [first, ...rest] = profile.name.split(" ");
+  const second = rest.join(" ");
+  return createPortal(
     <motion.div
       className="intro-curtain"
       initial={{ y: 0 }}
@@ -34,23 +76,28 @@ function IntroCurtain() {
     >
       <motion.div
         className="intro-inner"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -14 }}
-        transition={{ duration: 0.5, ease: EASE_OUT }}
+        exit={{ opacity: 0, y: -16 }}
+        transition={{ duration: 0.45, ease: EASE_OUT }}
       >
-        <span className="intro-mark text-gradient">SB</span>
-        <span className="mono-label text-dim">sohan.basa</span>
-        <span className="intro-bar">
-          <motion.span
-            className="intro-bar-fill"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 1.05, ease: EASE_OUT }}
-          />
-        </span>
+        <div className="intro-name">
+          <IntroWord text={first} delay={0.08} />
+          {second && <IntroWord text={second} italic delay={0.2} />}
+        </div>
+        <div className="intro-foot">
+          <span>Portfolio</span>
+          <span className="intro-bar">
+            <motion.span
+              className="intro-bar-fill"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 1.05, ease: EASE_OUT }}
+            />
+          </span>
+          <IntroCounter />
+        </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 
@@ -140,7 +187,9 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       }
       if (!el) return;
       event.preventDefault();
-      lenis.scrollTo(el as HTMLElement, { offset: -76, duration: 1.25 });
+      // Lenis already subtracts the element's scroll-margin and the
+      // container's scroll-padding-top (96px), which clears the fixed pill.
+      lenis.scrollTo(el as HTMLElement, { offset: 0, duration: 1.25 });
       history.replaceState(null, "", hash);
     };
 
@@ -156,7 +205,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       const el = id ? document.getElementById(id) : null;
       if (!el) return;
       event.preventDefault();
-      lenis.scrollTo(el, { offset: -76, duration: 1.1 });
+      lenis.scrollTo(el, { offset: 0, duration: 1.1 });
     };
 
     // Scroll-pinned sections (the project carousel) request exact scroll targets.

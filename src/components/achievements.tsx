@@ -28,7 +28,7 @@ export function Achievements() {
         <div className="grid gap-5 md:grid-cols-3">
           {leadership.map((item, i) => (
             <Reveal key={item.title} delay={i * 0.07} className="h-full">
-              <div className="card h-full p-6 sm:p-7">
+              <div className="card h-full p-6 sm:p-7" data-spot>
                 <div className="mb-6 flex items-center justify-between">
                   <span className="grid h-11 w-11 place-items-center rounded-full border border-matrix-blue/40 bg-matrix-blue/15 text-matrix-blue">
                     <Award size={18} />
@@ -83,7 +83,8 @@ export function Achievements() {
                       href={cert.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="group flex h-full items-start justify-between gap-3 rounded-2xl border border-ivory/[0.08] bg-graphite/70 px-4 py-4 transition-all duration-300 hover:border-matrix-blue/60 hover:bg-graphite"
+                      className="group relative flex h-full items-start justify-between gap-3 rounded-2xl border border-ivory/[0.08] bg-graphite/70 px-4 py-4 transition-all duration-300 hover:border-matrix-blue/60 hover:bg-graphite"
+                      data-spot
                     >
                       <div>
                         <div className="text-[0.9rem] font-medium leading-snug text-ivory/95">{cert.name}</div>
