@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { aboutParagraphs, profile, quickFacts } from "@/data/content";
 import { Reveal, SectionHeading } from "@/components/reveal";
+import { CountUp } from "@/components/case-study/count-up";
 
 const principles = [
   { k: "Analyse", d: "Start from the question. Clean the data. Find the signal." },
@@ -124,6 +125,20 @@ export function About() {
                     </div>
                   ))}
                 </dl>
+
+                <div className="mt-6 grid grid-cols-2 gap-3 border-t border-carbon/10 pt-5">
+                  {profile.stats.map((s) => (
+                    <div key={s.label}>
+                      <CountUp
+                        value={s.value}
+                        className="block font-display text-[1.4rem] font-bold leading-none tracking-[-0.03em] text-matrix-green-ink"
+                      />
+                      <span className="mt-1 block font-mono text-[0.58rem] tracking-[0.14em] text-ash uppercase">
+                        {s.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div

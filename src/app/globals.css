@@ -2594,6 +2594,80 @@ html[data-focus="1"] .marquee-track {
   color: #c9ff3d;
 }
 
+/* Back-to-top wrapper morphs into a section jump menu on hover or focus. */
+.back-top-wrap {
+  position: fixed;
+  right: 1.15rem;
+  bottom: 1.15rem;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.back-top-wrap[data-show="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.back-top-wrap .back-top {
+  position: static;
+  right: auto;
+  bottom: auto;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.back-top-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 9.5rem;
+  padding: 0.45rem;
+  border-radius: 16px;
+  border: 1px solid rgba(243, 240, 232, 0.12);
+  background: rgba(11, 11, 16, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 26px 60px -34px rgba(0, 0, 0, 0.95);
+  animation: back-menu-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.back-top-menu a {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(243, 240, 232, 0.72);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.back-top-menu a:hover,
+.back-top-menu a:focus-visible {
+  background: rgba(201, 255, 61, 0.1);
+  color: #c9ff3d;
+}
+@keyframes back-menu-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  .back-top-wrap {
+    right: 0.85rem;
+    bottom: 0.85rem;
+  }
+  .back-top-menu {
+    display: none;
+  }
+}
+
 /* Pointer-following spotlight for cards (set by ScrollUI). */
 [data-spot]::after {
   content: "";
@@ -2610,7 +2684,12 @@ html[data-focus="1"] .marquee-track {
   opacity: 1;
 }
 [data-spot][data-spot-light]::after {
-  background: radial-gradient(340px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgba(62, 100, 0, 0.11), transparent 62%);
+  background: radial-gradient(
+    340px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(62, 100, 0, 0.18),
+    rgba(201, 255, 61, 0.1),
+    transparent 62%
+  );
 }
 
 /* Editorial section watermark numeral beside the heading. */
@@ -2859,6 +2938,47 @@ html[data-focus="1"] .back-top {
 html[data-focus="1"] .hero-scene-shell,
 html[data-code="1"] .hero-scene-shell {
   display: none !important;
+}
+
+/* ---------- Lab terminal typing ---------- */
+.lab-terminal {
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 255, 61, 0.18);
+  background: #0b0b10;
+  box-shadow: 0 30px 70px -54px rgba(0, 0, 0, 0.9);
+}
+.lab-term-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  border-bottom: 1px solid rgba(243, 240, 232, 0.08);
+  padding: 0.6rem 1rem;
+}
+.lab-term-code {
+  margin: 0;
+  padding: 0.9rem 1rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.75;
+  color: rgba(243, 240, 232, 0.78);
+  overflow-x: auto;
+  min-height: 7.4rem;
+}
+.lab-term-line {
+  display: block;
+  white-space: pre;
+}
+.lab-term-line[data-prompt="true"] {
+  color: #c9ff3d;
+}
+
+/* ---------- Marquee: counter-rotating second row ---------- */
+.marquee-track--reverse {
+  animation-direction: reverse;
+  border-top: 1px solid rgba(243, 240, 232, 0.06);
+  opacity: 0.55;
 }
 
 /* ---------- Case study process strip ---------- */

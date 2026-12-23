@@ -4,6 +4,77 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Pause, Play, RotateCcw } from "lucide-react";
 import { Reveal, SectionHeading } from "@/components/reveal";
 
+const TERM_LINES = [
+  "$ git clone https://github.com/BasaSohan/DataAnalytics-L1-SentimentAnalysis.git",
+  "Cloning into 'DataAnalytics-L1-SentimentAnalysis'... done.",
+  "$ pytest -q",
+  "39 passed in 4.12s",
+];
+
+/** Terminal readout that types once when it scrolls into view. */
+function TerminalReadout() {
+  const ref = useRef<HTMLDivElement>(null);
+  const frameRef = useRef(0);
+  const full = TERM_LINES.join("\n");
+  const offsets = TERM_LINES.map((_, i) =>
+    TERM_LINES.slice(0, i).reduce((sum, line) => sum + line.length + 1, 0),
+  );
+  const [pos, setPos] = useState(0);
+  const [started, setStarted] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPos(full.length);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        setStarted(true);
+        const start = performance.now();
+        const tick = (now: number) => {
+          const next = Math.min(full.length, Math.floor((now - start) / 12));
+          setPos(next);
+          if (next < full.length) frameRef.current = requestAnimationFrame(tick);
+        };
+        frameRef.current = requestAnimationFrame(tick);
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frameRef.current);
+    };
+  }, [full.length]);
+
+  return (
+    <div ref={ref} className="lab-terminal" aria-label="Example repository check">
+      <div className="lab-term-bar">
+        <span className="cv-dots" aria-hidden="true"><span /><span /><span /></span>
+        <span className="font-mono text-[0.6rem] uppercase tracking-[0.16em] text-dim">Repository check</span>
+        <span className="ml-auto font-mono text-[0.6rem] uppercase tracking-[0.14em] text-matrix-green">{started ? "live" : "idle"}</span>
+      </div>
+      <pre className="lab-term-code" aria-hidden="true">
+        {TERM_LINES.map((line, i) => {
+          const start = offsets[i];
+          const shown = full.slice(start, Math.min(start + line.length, pos));
+          return (
+            <span key={i} className="lab-term-line" data-prompt={line.startsWith("$")}>
+              {shown}
+              {pos > start && pos < start + line.length && <span className="terminal-caret" />}
+            </span>
+          );
+        })}
+      </pre>
+      <span className="sr-only">{TERM_LINES.join(". ")}</span>
+    </div>
+  );
+}
+
 const workingOn = [
   "Real-time analytics dashboard",
   "LLM-powered code assistant",
@@ -212,6 +283,10 @@ export function Lab() {
             title="Gradient descent, live in your browser."
             description="A small experiment that shows how a model learns. Press Train and watch a line move toward the data as the loss drops."
           />
+        </Reveal>
+
+        <Reveal>
+          <TerminalReadout />
         </Reveal>
 
         <Reveal>

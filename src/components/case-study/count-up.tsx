@@ -9,6 +9,8 @@ interface ParsedMetric {
   suffix: string;
   decimals: number;
   grouped: boolean;
+  /** Width of a zero-padded integer such as "06" (0 when not padded). */
+  pad: number;
 }
 
 /** Splits "96.00%", "0.9953", "$15,805" or "12 mo" into number and affixes. */
@@ -19,21 +21,27 @@ function parseMetric(raw: string): ParsedMetric | null {
   const value = Number(body.replace(/,/g, ""));
   if (!Number.isFinite(value)) return null;
   const dot = body.indexOf(".");
+  const integer = body.split(".")[0];
   return {
     prefix,
     value,
     suffix,
     decimals: dot === -1 ? 0 : body.length - dot - 1,
     grouped: body.includes(","),
+    pad: integer.length > 1 && integer.startsWith("0") ? integer.length : 0,
   };
 }
 
 function formatMetric(metric: ParsedMetric, amount: number) {
-  const text = amount.toLocaleString("en-US", {
+  let text = amount.toLocaleString("en-US", {
     minimumFractionDigits: metric.decimals,
     maximumFractionDigits: metric.decimals,
     useGrouping: metric.grouped,
   });
+  if (metric.pad) {
+    const [whole, fraction] = text.split(".");
+    text = `${whole.padStart(metric.pad, "0")}${fraction ? `.${fraction}` : ""}`;
+  }
   return `${metric.prefix}${text}${metric.suffix}`;
 }
 

@@ -33,6 +33,10 @@ export function Marquee() {
         {group("a")}
         {group("b")}
       </div>
+      <div className="marquee-track marquee-track--reverse">
+        {group("c")}
+        {group("d")}
+      </div>
     </div>
   );
 }

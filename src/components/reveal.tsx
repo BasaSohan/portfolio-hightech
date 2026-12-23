@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { DURATION, EASE_OUT } from "@/lib/motion";
+import { ScrambleText } from "@/components/scramble-text";
 
 export function Reveal({
   children,
@@ -76,7 +77,9 @@ export function SectionHeading({
         viewport={{ once: true, margin: "-60px 0px" }}
         transition={{ duration: 0.6, ease: EASE_OUT }}
       >
-        <span className="sec-index">{index}</span>
+        <span className="sec-index">
+          <ScrambleText text={index} seed={Number(index) * 11 || 3} />
+        </span>
         <span
           className={`h-px w-10 origin-left ${light ? "bg-matrix-green-ink/50" : "bg-matrix-blue/60"}`}
           aria-hidden="true"

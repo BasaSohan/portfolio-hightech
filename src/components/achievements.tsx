@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Award, ExternalLink } from "lucide-react";
-import { certifications, leadership, learning } from "@/data/content";
+import { certifications, leadership, learning, profile } from "@/data/content";
 import { Reveal, SectionHeading } from "@/components/reveal";
+import { CountUp } from "@/components/case-study/count-up";
 
 const authorities = ["All", ...Array.from(new Set(certifications.map((c) => c.authority)))];
 
@@ -24,6 +25,20 @@ export function Achievements() {
             description="Role details, credentials and course progress come from LinkedIn profile data and public credential links."
           />
         </Reveal>
+
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {profile.stats.map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.04}>
+              <div className="card p-5" data-spot>
+                <CountUp
+                  value={s.value}
+                  className="block font-display text-[1.7rem] font-bold leading-none tracking-[-0.03em] text-matrix-green"
+                />
+                <div className="mt-2 font-mono text-[0.6rem] tracking-[0.14em] text-dim uppercase">{s.label}</div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
 
         <div className="grid gap-5 md:grid-cols-3">
           {leadership.map((item, i) => (
