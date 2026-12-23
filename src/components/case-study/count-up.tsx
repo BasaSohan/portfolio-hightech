@@ -56,6 +56,7 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
   const parsed = useMemo(() => parseMetric(value), [value]);
   const [text, setText] = useState(value);
+  const [burst, setBurst] = useState(false);
 
   // A reused instance (Next case study link) must show the new figure, not the old one.
   useEffect(() => {
@@ -67,10 +68,14 @@ export function CountUp({
     const el = ref.current;
     if (!el) return;
     let frame = 0;
+    let burstTimer = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         io.disconnect();
+        // Short metric burst: one glow and scale pop on the first reveal.
+        setBurst(true);
+        burstTimer = window.setTimeout(() => setBurst(false), 900);
         const start = performance.now();
         const tick = (now: number) => {
           const t = Math.min(1, (now - start) / duration);
@@ -86,11 +91,12 @@ export function CountUp({
     return () => {
       io.disconnect();
       cancelAnimationFrame(frame);
+      window.clearTimeout(burstTimer);
     };
   }, [parsed, duration]);
 
   return (
-    <span ref={ref} className={className} style={style}>
+    <span ref={ref} className={`${className ?? ""}${burst ? " metric-burst" : ""}`} style={style}>
       {text}
     </span>
   );

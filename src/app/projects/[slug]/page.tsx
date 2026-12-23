@@ -28,6 +28,7 @@ import { CountUp } from "@/components/case-study/count-up";
 import { ReadingProgress } from "@/components/case-study/reading-progress";
 import { CaseStudyToc, type TocItem } from "@/components/case-study/toc";
 import { CodeViewer } from "@/components/case-study/code-viewer";
+import { ProcessStrip } from "@/components/case-study/process-strip";
 import { snippets } from "@/data/snippets";
 import { GithubIcon } from "@/components/brand-icons";
 
@@ -189,6 +190,9 @@ export default async function ProjectPage({
               </div>
             </div>
           </header>
+
+          {/* Pinned process: Problem → Approach → Results */}
+          <ProcessStrip project={project} />
 
           {/* ---------- Body ---------- */}
           <div className="mt-16 grid gap-12 pb-24 lg:grid-cols-[210px_minmax(0,1fr)] lg:gap-14 xl:gap-20">

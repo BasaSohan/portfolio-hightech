@@ -101,6 +101,7 @@ export function CodeViewer({ slug, title }: { slug: string; title: string }) {
             type="button"
             onClick={copy}
             className="cv-btn"
+            data-copied={copied ? "true" : "false"}
             aria-label={copied ? "Copied source excerpt" : "Copy source excerpt"}
           >
             {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}

@@ -19,6 +19,8 @@ export function ArchitectureDiagram({ layers, accent }: { layers: ArchLayer[]; a
   const wrapRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [drawn, setDrawn] = useState(false);
+  // Node under the reading line: glows in step with the table of contents.
+  const [current, setCurrent] = useState(0);
 
   // Measure node edges and build one connector between each pair.
   useEffect(() => {
@@ -105,6 +107,32 @@ export function ArchitectureDiagram({ layers, accent }: { layers: ArchLayer[]; a
     return () => io.disconnect();
   }, []);
 
+  // Follow the reading line: the node nearest the viewport marker lights up.
+  useEffect(() => {
+    const flow = flowRef.current;
+    if (!flow) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const nodes = Array.from(flow.querySelectorAll<HTMLElement>(".arch-node"));
+      const marker = window.innerHeight * 0.45;
+      let next = 0;
+      nodes.forEach((node, i) => {
+        if (node.getBoundingClientRect().top <= marker) next = i;
+      });
+      setCurrent((previous) => (previous === next ? previous : next));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [layers]);
+
   return (
     <div ref={wrapRef} className="arch-wrap" data-svg={edges.length > 0 ? "true" : "false"}>
       <div className="relative">
@@ -151,6 +179,7 @@ export function ArchitectureDiagram({ layers, accent }: { layers: ArchLayer[]; a
             <li key={layer.title} className="arch-step">
               <div
                 className="arch-node"
+                data-current={current === i}
                 style={{
                   borderColor: `${accent}40`,
                   background: `linear-gradient(180deg, ${accent}1c, rgba(11, 11, 16,0.72))`,
