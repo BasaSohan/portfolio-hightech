@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { ArrowUp } from "lucide-react";
 
 /**
@@ -9,9 +9,18 @@ import { ArrowUp } from "lucide-react";
  * - a floating back-to-top button after the first screen
  * - a pointer-following spotlight on any element marked with data-spot
  */
+const jumpLinks = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "contact", label: "Contact" },
+];
+
 export function ScrollUI() {
   const barRef = useRef<HTMLDivElement>(null);
   const [showTop, setShowTop] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     let frame = 0;
@@ -109,20 +118,47 @@ export function ScrollUI() {
     if (unhandled) window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const jump = (id: string) => (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setMenuOpen(false);
+    const unhandled = window.dispatchEvent(new CustomEvent("sb-scroll-to", { detail: id, cancelable: true }));
+    if (unhandled) document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <>
       <div ref={barRef} className="top-progress" aria-hidden="true" />
-      <button
-        type="button"
-        className="back-top"
+      <div
+        className="back-top-wrap"
         data-show={showTop}
-        aria-label="Back to top"
-        tabIndex={showTop ? 0 : -1}
-        aria-hidden={!showTop}
-        onClick={toTop}
+        onMouseEnter={() => setMenuOpen(true)}
+        onMouseLeave={() => setMenuOpen(false)}
+        onFocus={() => setMenuOpen(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenuOpen(false);
+        }}
       >
-        <ArrowUp size={17} />
-      </button>
+        {menuOpen && (
+          <nav className="back-top-menu" aria-label="Jump to a section">
+            {jumpLinks.map((link) => (
+              <a key={link.id} href={`#${link.id}`} onClick={jump(link.id)}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        )}
+        <button
+          type="button"
+          className="back-top"
+          aria-label="Back to top"
+          aria-expanded={menuOpen}
+          tabIndex={showTop ? 0 : -1}
+          aria-hidden={!showTop}
+          onClick={toTop}
+        >
+          <ArrowUp size={17} />
+        </button>
+      </div>
     </>
   );
 }

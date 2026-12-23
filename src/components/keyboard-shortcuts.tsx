@@ -37,6 +37,21 @@ interface Result {
   sectionId?: string;
 }
 
+/** Fuzzy subsequence score: -1 when the query is not a subsequence. */
+function fuzzyScore(text: string, query: string) {
+  if (!query) return 0;
+  if (text.includes(query)) return 1000 - text.indexOf(query);
+  let score = 0;
+  let from = 0;
+  for (const ch of query) {
+    const at = text.indexOf(ch, from);
+    if (at === -1) return -1;
+    score -= at - from;
+    from = at + 1;
+  }
+  return 100 + score;
+}
+
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
@@ -54,6 +69,7 @@ export function KeyboardShortcuts() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -73,8 +89,17 @@ export function KeyboardShortcuts() {
     ];
     const q = query.trim().toLowerCase();
     if (!q) return all.slice(0, 8);
-    return all.filter((item) => `${item.label} ${item.hint}`.toLowerCase().includes(q)).slice(0, 8);
+    return all
+      .map((item) => ({ item, score: fuzzyScore(`${item.label} ${item.hint}`.toLowerCase(), q) }))
+      .filter((entry) => entry.score >= 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((entry) => entry.item);
   }, [query, isHome]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, searchOpen]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -85,6 +110,16 @@ export function KeyboardShortcuts() {
       // keep responding to global keys.
       const modal = document.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"]');
       if (modal && !modal.classList.contains("shortcuts-panel")) return;
+
+      if (searchOpen && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        setActiveIndex((previous) => {
+          const count = results.length;
+          if (!count) return 0;
+          return event.key === "ArrowDown" ? (previous + 1) % count : (previous - 1 + count) % count;
+        });
+        return;
+      }
 
       if (event.key === "Escape") {
         if (searchOpen) {
@@ -171,7 +206,7 @@ export function KeyboardShortcuts() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("sb-open-search", onOpenSearch);
     };
-  }, [open, searchOpen, isHome]);
+  }, [open, searchOpen, isHome, results.length]);
 
   // Move focus into the shortcuts dialog; restore focus on close.
   useEffect(() => {
@@ -224,7 +259,7 @@ export function KeyboardShortcuts() {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    const first = results[0];
+    const first = results[Math.min(activeIndex, results.length - 1)];
     if (!first) return;
     if (first.sectionId && isHome) goToSection(first.sectionId);
     else {
@@ -293,20 +328,23 @@ export function KeyboardShortcuts() {
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search sections and projects"
                 aria-label="Search sections and projects"
+                aria-controls="quick-search-results"
+                aria-activedescendant={results[activeIndex] ? `qs-${activeIndex}` : undefined}
                 className="w-full bg-transparent font-body text-[0.95rem] text-ivory outline-none placeholder:text-dim"
               />
               <kbd className="shortcut-key">Esc</kbd>
             </form>
-            <ul className="mt-3 space-y-1">
+            <ul id="quick-search-results" role="listbox" aria-label="Search results" className="mt-3 space-y-1">
               {results.length === 0 && (
                 <li className="px-1 py-3 text-[0.88rem] text-muted">
                   No matches. Try “fraud”, “skills” or “contact”.
                 </li>
               )}
-              {results.map((result) => (
-                <li key={result.href}>
+              {results.map((result, i) => (
+                <li key={result.href} role="option" id={`qs-${i}`} aria-selected={i === activeIndex}>
                   <a
                     href={result.href}
+                    onMouseEnter={() => setActiveIndex(i)}
                     onClick={(event) => {
                       if (result.sectionId && isHome) {
                         event.preventDefault();
@@ -315,7 +353,8 @@ export function KeyboardShortcuts() {
                         closeSearch();
                       }
                     }}
-                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ivory/[0.06]"
+                    data-active={i === activeIndex}
+                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ivory/[0.06] data-[active=true]:bg-matrix-green/10"
                   >
                     <span className="text-[0.92rem] text-ivory">{result.label}</span>
                     <span className="shrink-0 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-dim">
