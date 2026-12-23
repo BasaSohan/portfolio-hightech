@@ -173,7 +173,7 @@ export function Skills() {
     >
       <div className="aurora left-[-14%] top-1/4 h-[440px] w-[440px] bg-matrix-green/10" aria-hidden="true" />
       <div className="container-x relative">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end" data-handoff>
           <Reveal>
             <SectionHeading
               id="skills-title"

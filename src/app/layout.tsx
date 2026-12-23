@@ -9,6 +9,7 @@ import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
 import { CodeMode } from "@/components/code-mode";
 import { Haptics } from "@/components/motion/haptics";
 import { ScrollEffects } from "@/components/motion/scroll-effects";
+import { SectionHandOff } from "@/components/motion/section-handoff";
 import { SectionRail } from "@/components/section-rail";
 import { ScrollUI } from "@/components/scroll-ui";
 
@@ -126,6 +127,7 @@ export default function RootLayout({
         <CodeMode />
         <Haptics />
         <ScrollEffects />
+        <SectionHandOff />
         <a
           href="#main-content"
           className="skip-link sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-matrix-green focus:px-4 focus:py-2 focus:text-obsidian focus:transition-all focus:duration-200"

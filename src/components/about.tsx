@@ -15,15 +15,17 @@ export function About() {
     <section id="about" aria-labelledby="about-title" className="section-paper relative overflow-hidden bg-paper py-28 md:py-40">
       <div className="bg-grid-light absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="container-x relative">
-        <Reveal>
-          <SectionHeading
-            id="about-title"
-            tone="light"
-            index="02"
-            eyebrow="About"
-            title="Engineering with evidence, not guesswork."
-          />
-        </Reveal>
+        <div data-handoff>
+          <Reveal>
+            <SectionHeading
+              id="about-title"
+              tone="light"
+              index="02"
+              eyebrow="About"
+              title="Engineering with evidence, not guesswork."
+            />
+          </Reveal>
+        </div>
 
         {/* Bento layout: statement, working style and principles on the left,
             sticky profile card on the right. */}

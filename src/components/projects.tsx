@@ -559,6 +559,7 @@ export function Projects() {
     >
       <div className="aurora right-[-18%] top-[8%] h-[480px] w-[480px] bg-matrix-green/10" aria-hidden="true" />
       <div className="container-x relative">
+        <div data-handoff>
         <Reveal>
           <SectionHeading
             id="projects-title"
@@ -569,6 +570,7 @@ export function Projects() {
             className="mb-8 md:mb-10"
           />
         </Reveal>
+        </div>
         <Reveal delay={0.08}>
           <div
             className="mb-8 flex flex-wrap items-center gap-2"

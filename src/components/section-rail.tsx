@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const sections = [
@@ -23,6 +23,7 @@ export function SectionRail() {
   const isHome = pathname === "/";
   // Nothing is highlighted while the hero fills the reading line.
   const [active, setActive] = useState("");
+  const fillRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!isHome) return;
@@ -36,6 +37,10 @@ export function SectionRail() {
         if (el && el.getBoundingClientRect().top <= marker) current = s.id;
       }
       setActive((previous) => (previous === current ? previous : current));
+      const span = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (fillRef.current) {
+        fillRef.current.style.transform = `scaleY(${Math.min(1, Math.max(0, window.scrollY / span)).toFixed(4)})`;
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -54,6 +59,9 @@ export function SectionRail() {
 
   return (
     <nav className="section-rail" aria-label="Section index">
+      <span className="section-rail-track" aria-hidden="true">
+        <span ref={fillRef} className="section-rail-fill" />
+      </span>
       <ol>
         {sections.map((s) => {
           const isActive = active === s.id;

@@ -96,6 +96,7 @@ export function Contact() {
       <div className="bg-grid absolute inset-0 opacity-50" aria-hidden="true" />
 
       <div className="container-x relative">
+        <div data-handoff>
         <Reveal>
           <div className="mb-6 flex items-center gap-3">
             <span className="sec-index">08</span>
@@ -110,6 +111,7 @@ export function Contact() {
             will reply.
           </p>
         </Reveal>
+        </div>
 
         <div className="mt-14 grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <Reveal y={32}>

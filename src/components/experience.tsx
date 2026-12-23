@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { education, experience } from "@/data/content";
 import { Reveal, SectionHeading } from "@/components/reveal";
+import { ExperiencePin } from "@/components/experience-pin";
 import { prefersReducedMotion } from "@/lib/motion";
 
 export function Experience() {
@@ -68,16 +69,20 @@ export function Experience() {
   return (
     <section id="experience" aria-labelledby="experience-title" className="section-paper relative bg-paper py-28 md:py-40">
       <div className="container-x">
-        <Reveal>
-          <SectionHeading
-            id="experience-title"
-            tone="light"
-            index="05"
-            eyebrow="Experience & Education"
-            title="Where I have worked and what I studied."
-            description="Industry roles, internships and leadership, next to the education that supports them."
-          />
-        </Reveal>
+        <div data-handoff>
+          <Reveal>
+            <SectionHeading
+              id="experience-title"
+              tone="light"
+              index="05"
+              eyebrow="Experience & Education"
+              title="Where I have worked and what I studied."
+              description="Industry roles, internships and leadership, next to the education that supports them."
+            />
+          </Reveal>
+        </div>
+
+        <ExperiencePin />
 
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
