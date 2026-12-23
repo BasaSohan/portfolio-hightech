@@ -21,6 +21,7 @@ import {
 import { projects } from "@/data/content";
 import { caseStudies, trackLabel } from "@/data/case-studies";
 import { ProjectVisual } from "@/components/project-visual";
+import { ProjectCoverStage } from "@/components/project-cover-stage";
 import { Reveal } from "@/components/reveal";
 import { ArchitectureDiagram } from "@/components/case-study/architecture-diagram";
 import { CountUp } from "@/components/case-study/count-up";
@@ -170,6 +171,7 @@ export default async function ProjectPage({
               style={{ viewTransitionName: "project-cover" }}
             >
               <ProjectVisual project={project} />
+              {project.visual !== "text" && <ProjectCoverStage project={project} active />}
               <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgba(11,11,16,0.92)_100%)]" aria-hidden="true" />
               <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
                 <div className="glass grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl px-4 py-4 sm:grid-cols-4 sm:px-6">

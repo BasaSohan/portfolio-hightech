@@ -2861,6 +2861,57 @@ html[data-code="1"] .hero-scene-shell {
   display: none !important;
 }
 
+/* ---------- 3D project covers & card sheen ---------- */
+.cover-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.cover-3d[data-on="true"] {
+  opacity: 0.95;
+}
+.cover-3d canvas {
+  display: block;
+}
+.pj-slide .btn {
+  position: relative;
+  overflow: hidden;
+}
+.pj-slide .btn::after,
+.card .btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -65%;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgba(243, 240, 232, 0.24), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.pj-slide .btn:hover::after,
+.pj-slide .btn:focus-visible::after,
+.card .btn:hover::after,
+.card .btn:focus-visible::after {
+  left: 125%;
+}
+.bento,
+.card-light,
+.card {
+  transition-property: translate, border-color, background-color, box-shadow, transform;
+}
+@media (prefers-reduced-motion: reduce), (pointer: coarse) {
+  .bento,
+  .card-light,
+  .card {
+    translate: none !important;
+  }
+}
+
 /* ---------- Section rail: pinned dots on every desktop ---------- */
 @media (min-width: 1024px) {
   .section-rail {

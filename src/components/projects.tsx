@@ -23,6 +23,7 @@ import { moreProjects, projects, type Project } from "@/data/content";
 import { caseStudies, trackLabel, type Track } from "@/data/case-studies";
 import { Reveal, SectionHeading } from "@/components/reveal";
 import { ProjectVisual } from "@/components/project-visual";
+import { ProjectCoverStage } from "@/components/project-cover-stage";
 import { GithubIcon } from "@/components/brand-icons";
 import { SharedCoverLink } from "@/components/motion/shared-cover-link";
 import { RepoStats } from "@/components/repo-stats";
@@ -123,6 +124,9 @@ function CarouselSlide({
           className="relative h-[230px] overflow-hidden sm:h-[300px] lg:col-span-5 lg:h-auto lg:min-h-[560px]"
         >
           <ProjectVisual project={project} uid={`carousel-${index}`} />
+          {Math.abs(offset) <= 2 && project.visual !== "text" && (
+            <ProjectCoverStage project={project} active={active} />
+          )}
           <div
             className="absolute inset-0 bg-[linear-gradient(90deg,transparent_58%,#13131b_100%)] max-lg:hidden"
             aria-hidden="true"
