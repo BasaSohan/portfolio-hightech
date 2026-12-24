@@ -495,6 +495,9 @@ export default function SkillsScene({
   return (
     <Canvas
       onCreated={() => onReady?.()}
+      // The stage animates in with a scale; use layout size so the canvas
+      // matches the settled stage.
+      resize={{ scroll: false, offsetSize: true }}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0.3, 7.6], fov: 42 }}
       dpr={[1, 1.6]}

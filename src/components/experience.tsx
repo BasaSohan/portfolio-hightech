@@ -82,8 +82,6 @@ export function Experience() {
           </Reveal>
         </div>
 
-        <ExperiencePin />
-
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
             <div className="mb-8 flex items-center justify-between border-b border-carbon/15 pb-4">
@@ -95,6 +93,7 @@ export function Experience() {
                 {String(experience.length).padStart(2, "0")} roles
               </span>
             </div>
+            <ExperiencePin />
             <div ref={listRef} className="timeline relative">
               <span className="timeline-progress" aria-hidden="true" />
               <span className="timeline-head" aria-hidden="true" />

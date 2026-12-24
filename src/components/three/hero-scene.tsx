@@ -540,6 +540,7 @@ export default function HeroScene({
         gl.setClearAlpha(0);
         onReady?.();
       }}
+      resize={{ scroll: false, offsetSize: true }}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0, 6.4], fov: 40 }}
       dpr={[1, 1.65]}

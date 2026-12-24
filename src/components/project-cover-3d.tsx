@@ -515,6 +515,9 @@ function Scene({ project }: { project: Project }) {
 export default function ProjectCover3D({ project, active }: { project: Project; active: boolean }) {
   return (
     <Canvas
+      // The slide is 3D-transformed while it moves; measure layout size so the
+      // canvas always fills the cover instead of shrinking with the transform.
+      resize={{ scroll: false, offsetSize: true }}
       frameloop={active ? "always" : "never"}
       dpr={[1, 1.5]}
       camera={{ position: [0, 0, 4.4], fov: 42 }}
