@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { AdaptiveDpr, OrbitControls, Sparkles } from "@react-three/drei";
 import { a, useSpring } from "@react-spring/three";
@@ -23,6 +23,8 @@ interface SceneProps {
   active?: boolean;
   /** DOM overlay container that receives projected cluster labels. */
   labelsRef?: RefObject<HTMLDivElement | null>;
+  /** Cluster the camera flies to; null keeps the overview framing. */
+  focusId?: string | null;
 }
 
 const noRaycast = () => null;
@@ -405,13 +407,86 @@ function Core() {
   );
 }
 
+interface ControlsLike {
+  target: THREE.Vector3;
+  addEventListener: (type: string, listener: () => void) => void;
+  removeEventListener: (type: string, listener: () => void) => void;
+}
+
+const OVERVIEW_POS = new THREE.Vector3(0, 0.3, 7.6);
+const OVERVIEW_TARGET = new THREE.Vector3(0, 0.12, 0);
+
+/**
+ * Camera fly-to: frames the selected cluster, then springs back to the
+ * overview. A pointer drag hands control back to OrbitControls.
+ */
+function CameraRig({
+  categories,
+  positions,
+  focusId,
+}: {
+  categories: SkillCategory[];
+  positions: THREE.Vector3[];
+  focusId: string | null;
+}) {
+  const camera = useThree((state) => state.camera);
+  const controls = useThree((state) => state.controls) as unknown as ControlsLike | null;
+  const flying = useRef(false);
+
+  const desired = useMemo(() => {
+    const pos = OVERVIEW_POS.clone();
+    const target = OVERVIEW_TARGET.clone();
+    const index = focusId ? categories.findIndex((c) => c.id === focusId) : -1;
+    if (index >= 0) {
+      const hub = positions[index];
+      target.copy(hub).multiplyScalar(0.88);
+      // Sit in front of the hub, a little out and up, so the cluster fills the frame.
+      pos.set(hub.x * 0.34, hub.y * 0.34 + 0.4, 4.25).add(target);
+    }
+    return { pos, target };
+  }, [categories, positions, focusId]);
+
+  useEffect(() => {
+    flying.current = true;
+  }, [focusId, controls]);
+
+  useEffect(() => {
+    if (!controls) return;
+    const stop = () => {
+      flying.current = false;
+    };
+    controls.addEventListener("start", stop);
+    return () => controls.removeEventListener("start", stop);
+  }, [controls]);
+
+  useFrame((_, delta) => {
+    if (!flying.current || !controls) return;
+    const d = Math.min(delta, 0.05);
+    const k = 1 - Math.exp(-3.8 * d);
+    camera.position.lerp(desired.pos, k);
+    controls.target.lerp(desired.target, k);
+    camera.lookAt(controls.target);
+    if (
+      camera.position.distanceTo(desired.pos) < 0.02 &&
+      controls.target.distanceTo(desired.target) < 0.02
+    ) {
+      camera.position.copy(desired.pos);
+      controls.target.copy(desired.target);
+      camera.lookAt(controls.target);
+      flying.current = false;
+    }
+  });
+
+  return null;
+}
+
 function World({
   categories,
   activeId,
   onSelect,
   onHoverSkill,
   labelsRef,
-}: Omit<SceneProps, "onReady">) {
+}: Omit<SceneProps, "onReady" | "focusId">) {
   const world = useRef<THREE.Group>(null);
   const [hoveredHub, setHoveredHub] = useState<string | null>(null);
   const positions = useMemo(() => hubPositions(categories), [categories]);
@@ -487,6 +562,7 @@ export default function SkillsScene({
   onReady,
   active = true,
   labelsRef,
+  focusId = null,
 }: SceneProps) {
   // Level of detail: a very dense category turns off free orbit so the map
   // keeps a steady, readable slow rotation instead.
@@ -513,6 +589,7 @@ export default function SkillsScene({
         onHoverSkill={onHoverSkill}
         labelsRef={labelsRef}
       />
+      <CameraRig categories={categories} positions={hubPositions(categories)} focusId={focusId} />
       <Sparkles count={54} scale={[9.5, 6, 7]} size={1.7} speed={0.2} opacity={0.3} color="#c9ff3d" />
       <Sparkles count={26} scale={[9.5, 6, 7]} size={1.4} speed={0.15} opacity={0.24} color="#ff7a52" />
       {!isSimpleView ? (
@@ -523,7 +600,7 @@ export default function SkillsScene({
           enableDamping
           dampingFactor={0.08}
           rotateSpeed={0.55}
-          autoRotate
+          autoRotate={!focusId}
           autoRotateSpeed={0.32}
           minPolarAngle={Math.PI * 0.28}
           maxPolarAngle={Math.PI * 0.72}
@@ -533,7 +610,7 @@ export default function SkillsScene({
           enablePan={false}
           enableZoom={false}
           enableRotate={false}
-          autoRotate
+          autoRotate={!focusId}
           autoRotateSpeed={0.24}
         />
       )}

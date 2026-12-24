@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { aboutParagraphs, profile, quickFacts } from "@/data/content";
 import { Reveal, SectionHeading } from "@/components/reveal";
 import { CountUp } from "@/components/case-study/count-up";
@@ -35,26 +34,12 @@ export function About() {
             <Reveal>
               <article className="bento bento-light flex flex-col gap-8 p-7 md:p-10" data-spot data-spot-light="">
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                  <span className="flex items-center gap-3">
-                    <span
-                      className="inline-flex rounded-full p-[2px]"
-                      style={{ background: "conic-gradient(from 140deg, #3e6400, #7a6bff, #ff7a52, #3e6400)" }}
-                    >
-                      <Image
-                        src={profile.avatar}
-                        alt={`Portrait of ${profile.name}`}
-                        width={48}
-                        height={48}
-                        className="h-11 w-11 rounded-full border-2 border-paper object-cover"
-                      />
+                  <span>
+                    <span className="block font-display text-[0.98rem] font-semibold tracking-tight text-carbon">
+                      {profile.name}
                     </span>
-                    <span>
-                      <span className="block font-display text-[0.98rem] font-semibold tracking-tight text-carbon">
-                        {profile.name}
-                      </span>
-                      <span className="mt-0.5 block font-mono text-[0.6rem] tracking-[0.12em] text-ash uppercase">
-                        {profile.location}
-                      </span>
+                    <span className="mt-0.5 block font-mono text-[0.6rem] tracking-[0.12em] text-ash uppercase">
+                      {profile.location}
                     </span>
                   </span>
                   <span className="hidden font-mono text-[0.62rem] tracking-[0.16em] text-ash uppercase sm:inline">

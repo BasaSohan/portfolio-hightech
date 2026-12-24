@@ -10,6 +10,13 @@ export interface CodeSnippet {
 }
 
 export const snippets: Record<string, CodeSnippet> = {
+  "neuro-agent": {
+    "file": "backend/policy.py",
+    "lang": "python",
+    "repo": "Neuro-Agent",
+    "url": "https://github.com/BasaSohan/Neuro-Agent/blob/main/backend/policy.py",
+    "code": "def decide(validation: ValidationReport, quality: QualityReport | None,\n           classification: ClassificationReport | None,\n           recheck: RecheckState | None = None,\n           thresholds: PolicyThresholds = DEFAULT_THRESHOLDS) -> Decision:\n    \"\"\"The verdict, in strict order of precedence. Every branch is reachable.\"\"\"\n    state = recheck or RecheckState(limit=thresholds.recheck_limit)\n    if validation.status != \"valid\":\n        return \"REJECT_INVALID_INPUT\"\n    if quality is None or quality.status == \"poor\":\n        return \"RECHECK_QUALITY\" if state.remaining > 0 else \"REQUEST_HUMAN_REVIEW\"\n    if classification is None or classification.status != \"classified\":\n        return \"RETURN_UNCERTAIN\"\n    if classification.trial_count < thresholds.minimum_trials:\n        return \"RETURN_UNCERTAIN\"\n    if quality.status == \"warning\":\n        return \"ACCEPT_WITH_WARNING\"\n    if classification.agreement is not None and classification.agreement < thresholds.minimum_agreement:\n        return \"ACCEPT_WITH_WARNING\"\n    if not confidence_is_trustworthy(classification):\n        return \"ACCEPT_WITH_WARNING\"\n    return \"ACCEPT\""
+  },
   "maven-asd-detection": {
     "file": "train_video.py",
     "lang": "python",

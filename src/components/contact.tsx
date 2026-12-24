@@ -176,7 +176,7 @@ export function Contact() {
                     data-spot
                   >
                     <div className="flex items-center gap-4">
-                      <span className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.04] text-ivory">
+                      <span className="grid h-11 w-11 place-items-center rounded-full border border-ivory/12 bg-ivory/[0.04] text-ivory transition-transform duration-300 group-hover:scale-110 group-hover:border-matrix-green/50 group-hover:text-matrix-green">
                         {link.icon === "github" ? <GithubIcon className="h-5 w-5" /> : <LinkedinIcon className="h-5 w-5" />}
                       </span>
                       <div>
@@ -203,6 +203,15 @@ export function Contact() {
             </div>
           </Reveal>
         </div>
+
+        {/* Giant email CTA: outlined by default, gradient fill on hover. */}
+        <a
+          href={`mailto:${profile.email}`}
+          className="contact-wordmark mt-16 text-center text-[clamp(2.6rem,13vw,11rem)] md:mt-20"
+          aria-label={`Email ${profile.email}`}
+        >
+          SOHAN@
+        </a>
       </div>
     </section>
   );

@@ -7,7 +7,7 @@ import * as THREE from "three";
 import type { Project } from "@/data/content";
 
 /**
- * Ten small WebGL covers, one per project family. Each scene is cheap: a few
+ * Small WebGL covers, one per project family. Each scene is cheap: a few
  * hundred vertices, one or two materials, no post-processing. The wrapper
  * mounts the module only for slides near the active one, keeps DPR at 1.5 and
  * stops the loop when the cover is hidden.
@@ -459,6 +459,104 @@ function OrbitCubes({ accent }: { accent: string }) {
   );
 }
 
+/* ---------- NeuroAgent: EEG electrode cap with a travelling sweep ---------- */
+
+const CAP_ELECTRODES: [number, number, number][] = [
+  [0, 0.85, 1.05],
+  [-0.72, 0.45, 0.9],
+  [0.72, 0.45, 0.9],
+  [-1.02, -0.1, 0.62],
+  [1.02, -0.1, 0.62],
+  [0, 0.15, 1.3],
+  [-0.52, -0.62, 0.9],
+  [0.52, -0.62, 0.9],
+  [0, -0.88, 0.82],
+];
+
+function EegCap({ accent, seed }: { accent: string; seed: number }) {
+  const group = useRef<THREE.Group>(null);
+  const sweep = useRef<THREE.Mesh>(null);
+  const dots = useRef<(THREE.Mesh | null)[]>([]);
+  const cloud = useMemo(() => {
+    const rnd = rng(seed);
+    const arr: number[] = [];
+    const n = 760;
+    for (let i = 0; i < n; i++) {
+      const y = 1 - (i / (n - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = i * 2.399963 + rnd(i) * 0.06;
+      // Ellipsoid close to the scalp; back half trimmed for a clear fringe.
+      const x = Math.cos(theta) * r * 1.16;
+      const z = Math.sin(theta) * r * 1.28;
+      if (z < -0.55) continue;
+      arr.push(x, y * 1.04 + 0.05, z);
+    }
+    return new Float32Array(arr);
+  }, [seed]);
+
+  const linePositions = useMemo(() => {
+    const arr: number[] = [];
+    for (let i = 0; i < CAP_ELECTRODES.length; i++) {
+      for (let j = i + 1; j < CAP_ELECTRODES.length; j++) {
+        const a = CAP_ELECTRODES[i];
+        const b = CAP_ELECTRODES[j];
+        if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1.05) arr.push(...a, ...b);
+      }
+    }
+    return new Float32Array(arr);
+  }, []);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    if (group.current) {
+      group.current.rotation.y = Math.sin(t * 0.22) * 0.4;
+      group.current.rotation.x = Math.sin(t * 0.16) * 0.1;
+    }
+    dots.current.forEach((mesh, i) => {
+      if (!mesh) return;
+      mesh.scale.setScalar(1 + Math.sin(t * 2.2 + i * 0.8) * 0.22);
+    });
+    if (sweep.current) {
+      const a = t * 0.55;
+      sweep.current.position.set(Math.cos(a) * 1.32, 0.05 + Math.sin(a * 2) * 0.25, Math.sin(a) * 1.4);
+      sweep.current.scale.setScalar(0.9 + Math.sin(t * 3) * 0.15);
+    }
+  });
+
+  return (
+    <group ref={group}>
+      <PointField positions={cloud} color={accent} size={0.035} opacity={0.55} />
+      <lineSegments raycast={() => null}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[linePositions, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color={accent} transparent opacity={0.3} toneMapped={false} />
+      </lineSegments>
+      {CAP_ELECTRODES.map((p, i) => (
+        <mesh
+          key={i}
+          position={p}
+          ref={(el) => {
+            dots.current[i] = el;
+          }}
+          raycast={() => null}
+        >
+          <octahedronGeometry args={[i % 3 === 0 ? 0.07 : 0.05, 0]} />
+          <meshBasicMaterial color={i % 3 === 0 ? GREEN : IVORY} toneMapped={false} />
+        </mesh>
+      ))}
+      <mesh ref={sweep} raycast={() => null}>
+        <sphereGeometry args={[0.07, 12, 12]} />
+        <meshBasicMaterial color={accent} toneMapped={false} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2.2, 0, 0]} raycast={() => null}>
+        <torusGeometry args={[1.55, 0.008, 8, 120]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.35} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
 /* ---------- default: spark field ---------- */
 
 function SparkField({ accent, seed }: { accent: string; seed: number }) {
@@ -507,6 +605,8 @@ function Scene({ project }: { project: Project }) {
       return <ServiceMesh accent={project.accent} />;
     case "orbit":
       return <OrbitCubes accent={project.accent} />;
+    case "eeg":
+      return <EegCap accent={project.accent} seed={seed} />;
     default:
       return <SparkField accent={project.accent} seed={seed} />;
   }

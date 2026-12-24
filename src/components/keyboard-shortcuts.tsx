@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { profile, projects } from "@/data/content";
+import { contactLinks, profile, projects } from "@/data/content";
+import { skillCategories } from "@/data/skills";
 
 const rows = [
   { keys: ["←", "→"], label: "Go to the previous or next section" },
@@ -35,6 +36,8 @@ interface Result {
   hint: string;
   href: string;
   sectionId?: string;
+  /** External link that opens in a new tab. */
+  external?: boolean;
 }
 
 /** Fuzzy subsequence score: -1 when the query is not a subsequence. */
@@ -73,8 +76,9 @@ export function KeyboardShortcuts() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const results = useMemo<Result[]>(() => {
-    const all: Result[] = [
+  // Command palette index: sections, projects, skill hubs and contact links.
+  const index = useMemo<Result[]>(() => {
+    return [
       ...sections.map((section) => ({
         label: section.label,
         hint: "Section",
@@ -86,16 +90,31 @@ export function KeyboardShortcuts() {
         hint: project.category,
         href: `/projects/${project.slug}`,
       })),
+      ...skillCategories.map((category) => ({
+        label: category.name,
+        hint: `Skill hub · ${category.skills.length}`,
+        href: isHome ? "#skills" : "/#skills",
+        sectionId: "skills",
+      })),
+      ...contactLinks.map((link) => ({
+        label: link.label === "Email" ? profile.email : link.value,
+        hint: `Contact · ${link.label}`,
+        href: link.href,
+        external: link.icon !== "mail",
+      })),
     ];
+  }, [isHome]);
+
+  const matches = useMemo<Result[]>(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return all.slice(0, 8);
-    return all
+    if (!q) return index;
+    return index
       .map((item) => ({ item, score: fuzzyScore(`${item.label} ${item.hint}`.toLowerCase(), q) }))
       .filter((entry) => entry.score >= 0)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 8)
       .map((entry) => entry.item);
-  }, [query, isHome]);
+  }, [index, query]);
+  const results = useMemo(() => matches.slice(0, 12), [matches]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -238,12 +257,37 @@ export function KeyboardShortcuts() {
     };
   }, [open]);
 
-  // Focus the search input when quick search opens; restore focus on close.
+  // Focus the search input when the palette opens; restore focus on close.
   useEffect(() => {
     if (!searchOpen) return;
     const previous = document.activeElement as HTMLElement | null;
     searchRef.current?.focus();
     return () => previous?.focus?.();
+  }, [searchOpen]);
+
+  // Keep Tab inside the palette card while it is open.
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      const card = searchRef.current?.closest(".shortcuts-card");
+      if (!card) return;
+      const focusables = Array.from(
+        card.querySelectorAll<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => !el.hasAttribute("disabled"));
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [searchOpen]);
 
   const closeSearch = () => {
@@ -264,7 +308,8 @@ export function KeyboardShortcuts() {
     if (first.sectionId && isHome) goToSection(first.sectionId);
     else {
       closeSearch();
-      window.location.href = first.href;
+      if (first.external) window.open(first.href, "_blank", "noopener,noreferrer");
+      else window.location.href = first.href;
     }
   };
 
@@ -313,37 +358,47 @@ export function KeyboardShortcuts() {
 
       {searchOpen && (
         <div
-          className="shortcuts-panel"
+          className="shortcuts-panel shortcuts-panel--search"
           role="dialog"
           aria-modal="true"
           aria-label="Quick search"
           onClick={closeSearch}
         >
-          <div className="shortcuts-card" onClick={(event) => event.stopPropagation()}>
+          <div className="shortcuts-card shortcuts-card--search" onClick={(event) => event.stopPropagation()}>
             <form onSubmit={onSubmit} className="flex items-center gap-2.5 border-b border-ivory/10 pb-3">
               <Search size={16} className="shrink-0 text-matrix-blue" aria-hidden="true" />
               <input
                 ref={searchRef}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search sections and projects"
-                aria-label="Search sections and projects"
+                placeholder="Search sections, projects, skills and contact"
+                aria-label="Search sections, projects, skills and contact"
+                role="combobox"
+                aria-expanded="true"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
                 aria-controls="quick-search-results"
                 aria-activedescendant={results[activeIndex] ? `qs-${activeIndex}` : undefined}
                 className="w-full bg-transparent font-body text-[0.95rem] text-ivory outline-none placeholder:text-dim"
               />
               <kbd className="shortcut-key">Esc</kbd>
             </form>
-            <ul id="quick-search-results" role="listbox" aria-label="Search results" className="mt-3 space-y-1">
+            <div className="mt-2 flex items-center justify-between px-1 font-mono text-[0.58rem] uppercase tracking-[0.16em] text-dim">
+              <span>{String(matches.length).padStart(2, "0")} {matches.length === 1 ? "match" : "matches"}</span>
+              <span>↑ ↓ to move · Enter to open</span>
+            </div>
+            <ul id="quick-search-results" role="listbox" aria-label="Search results" className="mt-2 space-y-1">
               {results.length === 0 && (
                 <li className="px-1 py-3 text-[0.88rem] text-muted">
                   No matches. Try “fraud”, “skills” or “contact”.
                 </li>
               )}
               {results.map((result, i) => (
-                <li key={result.href} role="option" id={`qs-${i}`} aria-selected={i === activeIndex}>
+                <li key={`${result.hint}-${result.href}-${i}`} role="option" id={`qs-${i}`} aria-selected={i === activeIndex}>
                   <a
                     href={result.href}
+                    target={result.external ? "_blank" : undefined}
+                    rel={result.external ? "noreferrer" : undefined}
                     onMouseEnter={() => setActiveIndex(i)}
                     onClick={(event) => {
                       if (result.sectionId && isHome) {
@@ -354,9 +409,14 @@ export function KeyboardShortcuts() {
                       }
                     }}
                     data-active={i === activeIndex}
-                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ivory/[0.06] data-[active=true]:bg-matrix-green/10"
+                    className="palette-row btn-sheen relative flex items-center justify-between gap-3 overflow-hidden rounded-xl px-3 py-2.5 transition-colors hover:bg-ivory/[0.06] data-[active=true]:bg-matrix-green/10"
                   >
-                    <span className="text-[0.92rem] text-ivory">{result.label}</span>
+                    <span className="flex min-w-0 items-center gap-3">
+                      <span className="palette-index font-mono text-[0.6rem] tracking-[0.12em] text-dim">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="truncate text-[0.92rem] text-ivory">{result.label}</span>
+                    </span>
                     <span className="shrink-0 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-dim">
                       {result.hint}
                     </span>
@@ -365,7 +425,7 @@ export function KeyboardShortcuts() {
               ))}
             </ul>
             <p className="mt-3 border-t border-ivory/[0.08] pt-3 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-dim">
-              Enter opens the first match · F6 opens search
+              Enter opens the first match · Esc closes · F6 opens search
             </p>
           </div>
         </div>

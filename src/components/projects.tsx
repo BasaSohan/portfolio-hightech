@@ -18,7 +18,15 @@ import {
   Layers3,
   Terminal,
 } from "lucide-react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { moreProjects, projects, type Project } from "@/data/content";
 import { caseStudies, trackLabel, type Track } from "@/data/case-studies";
 import { Reveal, SectionHeading } from "@/components/reveal";
@@ -27,6 +35,7 @@ import { ProjectCoverStage } from "@/components/project-cover-stage";
 import { GithubIcon } from "@/components/brand-icons";
 import { SharedCoverLink } from "@/components/motion/shared-cover-link";
 import { RepoStats } from "@/components/repo-stats";
+import { CountUp } from "@/components/case-study/count-up";
 import { TerminalModal } from "@/components/terminal-modal";
 import { EASE_OUT } from "@/lib/motion";
 import { inViewportBand } from "@/lib/viewport";
@@ -60,7 +69,7 @@ function ResultsGrid({ project }: { project: Project }) {
             className="font-display text-[1.2rem] font-bold leading-none tracking-[-0.03em]"
             style={{ color: project.accent }}
           >
-            {r.value}
+            <CountUp value={r.value} />
           </div>
           <div className="mt-1.5 text-[0.68rem] leading-tight text-dim">{r.label}</div>
         </div>
@@ -83,6 +92,8 @@ function CarouselSlide({
   offset,
   active,
   onViewCode,
+  pointerX,
+  pointerY,
 }: {
   project: Project;
   index: number;
@@ -91,9 +102,14 @@ function CarouselSlide({
   offset: number;
   active: boolean;
   onViewCode: (project: Project) => void;
+  pointerX: MotionValue<number>;
+  pointerY: MotionValue<number>;
 }) {
   const coverRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const glareX = useTransform(pointerX, [-1, 1], ["22%", "78%"]);
+  const glareY = useTransform(pointerY, [-1, 1], ["22%", "78%"]);
+  const glare = useMotionTemplate`radial-gradient(520px circle at ${glareX} ${glareY}, rgba(255, 255, 255, 0.09), transparent 58%)`;
   const cs = caseStudies[project.slug];
   const track = trackOf(project);
   const abs = Math.abs(offset);
@@ -117,6 +133,13 @@ function CarouselSlide({
       animate={reduced ? { opacity: active ? 1 : 0 } : { opacity, x, rotateY, scale, z: offset === 0 ? 0 : -140 }}
       transition={{ duration: 0.65, ease: EASE_OUT }}
     >
+      {!reduced && (
+        <motion.span
+          aria-hidden="true"
+          className="pj-glare"
+          style={{ background: glare, opacity: active ? 1 : 0 }}
+        />
+      )}
       <div className="grid lg:grid-cols-12" data-spot>
         {/* cover */}
         <div
@@ -178,7 +201,7 @@ function CarouselSlide({
           <p className="mt-4 max-w-xl text-[0.94rem] leading-[1.7] text-muted">{project.summary}</p>
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[0.88rem] leading-relaxed text-ivory/90">
             <span className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-matrix-amber">Impact</span>
-            <span>{project.impact}</span>
+            <span className="pj-impact-text inline-block">{project.impact}</span>
           </p>
 
           <div className="mt-5">
@@ -369,7 +392,8 @@ function ProjectCarousel({
   const moveTo = useCallback(
     (nextIndex: number) => {
       if (count === 0) return;
-      const clamped = Math.min(count - 1, Math.max(0, nextIndex));
+      // The carousel is a ring: step past either end and it wraps to the other side.
+      const clamped = ((nextIndex % count) + count) % count;
       setIndex(clamped);
       if (!pinEnabled) return;
       const region = regionRef.current;
@@ -393,8 +417,8 @@ function ProjectCarousel({
 
   const go = useCallback(
     (direction: number) => {
-      const next = Math.min(count - 1, Math.max(0, safe + direction));
-      if (next === safe) return;
+      if (count < 2) return;
+      const next = (((safe + direction) % count) + count) % count;
       moveTo(next);
       if (typeof navigator.vibrate === "function") navigator.vibrate(8);
     },
@@ -485,17 +509,25 @@ function ProjectCarousel({
               className="pj-stage"
               style={{ rotateX, rotateY, transformPerspective: 1800 }}
             >
-              {items.map((project, i) => (
-                <CarouselSlide
-                  key={project.slug}
-                  project={project}
-                  index={i}
-                  total={count}
-                  offset={i - safe}
-                  active={i === safe}
-                  onViewCode={onViewCode}
-                />
-              ))}
+              {items.map((project, i) => {
+                // Shortest signed distance on the ring, so the wrap-around slide
+                // enters from the correct side instead of sliding across the stage.
+                const raw = i - safe;
+                const offset = raw > count / 2 ? raw - count : raw < -count / 2 ? raw + count : raw;
+                return (
+                  <CarouselSlide
+                    key={project.slug}
+                    project={project}
+                    index={i}
+                    total={count}
+                    offset={offset}
+                    active={i === safe}
+                    onViewCode={onViewCode}
+                    pointerX={pointerX}
+                    pointerY={pointerY}
+                  />
+                );
+              })}
             </motion.div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
@@ -504,7 +536,7 @@ function ProjectCarousel({
                   type="button"
                   className="carousel-arrow"
                   aria-label="Previous project"
-                  disabled={count < 2 || safe === 0}
+                  disabled={count < 2}
                   onClick={() => go(-1)}
                 >
                   <ChevronLeft size={18} />
@@ -513,7 +545,7 @@ function ProjectCarousel({
                   type="button"
                   className="carousel-arrow"
                   aria-label="Next project"
-                  disabled={count < 2 || safe === count - 1}
+                  disabled={count < 2}
                   onClick={() => go(1)}
                 >
                   <ChevronRight size={18} />
@@ -570,7 +602,7 @@ export function Projects() {
             index="04"
             eyebrow="Featured Projects"
             title="Selected work, built end to end."
-            description="Ten flagship projects across AI, machine learning, data analytics and full-stack systems. Move through the carousel; every case study covers the problem, objectives, architecture, workflow, challenges and the measured results."
+            description="Eleven flagship projects across AI, machine learning, data analytics and full-stack systems. Move through the carousel; every case study covers the problem, objectives, architecture, workflow, challenges and the measured results."
             className="mb-8 md:mb-10"
           />
         </Reveal>
@@ -638,7 +670,7 @@ export function Projects() {
               rel="noreferrer"
               className="btn btn-ghost text-xs"
             >
-              View all 33 repositories <ExternalLink size={13} />
+              View all 27 repositories <ExternalLink size={13} />
             </a>
           </div>
 

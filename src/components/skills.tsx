@@ -63,6 +63,7 @@ function Skills2DFallback({
 
 export function Skills() {
   const [activeId, setActiveId] = useState(skillCategories[0].id);
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [hover, setHover] = useState<SkillHover | null>(null);
   const [can3d, setCan3d] = useState(false);
   const [inView, setInView] = useState(false);
@@ -84,8 +85,23 @@ export function Skills() {
 
   const select = useCallback((id: string) => {
     setActiveId(id);
+    setFocusId(id);
     setHover(null);
   }, []);
+  const showOverview = useCallback(() => {
+    setFocusId(null);
+    setHover(null);
+  }, []);
+
+  // Escape springs the camera back to the overview framing.
+  useEffect(() => {
+    if (!focusId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFocusId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [focusId]);
   const handleHover = useCallback((info: SkillHover | null) => setHover(info), []);
   const handleReady = useCallback(() => setSceneReady(true), []);
 
@@ -274,6 +290,7 @@ export function Skills() {
                       onReady={handleReady}
                       active={stageActive && !focusMode}
                       labelsRef={labelsRef}
+                      focusId={focusId}
                     />
                   </SceneBoundary>
                 </div>
@@ -310,6 +327,12 @@ export function Skills() {
                   </>
                 )}
               </div>
+
+              {show3d && focusId && (
+                <button type="button" className="skills-overview-btn" onClick={showOverview}>
+                  ← Overview
+                </button>
+              )}
 
               {show3d && (
                 <span className="skills-stage-hint mono-label !text-[0.6rem] text-dim" aria-hidden="true">

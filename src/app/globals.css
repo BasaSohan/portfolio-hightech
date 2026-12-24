@@ -3429,3 +3429,214 @@ html[data-code="1"] .hero-scene-shell {
     transition: none;
   }
 }
+
+/* ---------- Skills camera fly-to overview control ---------- */
+
+.skills-overview-btn {
+  position: absolute;
+  right: 1.15rem;
+  bottom: 1rem;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 240, 232, 0.16);
+  background: rgba(11, 11, 16, 0.78);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #f3f0e8;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+}
+.skills-overview-btn:hover,
+.skills-overview-btn:focus-visible {
+  border-color: rgba(201, 255, 61, 0.6);
+  color: #c9ff3d;
+}
+.skills-overview-btn:focus-visible {
+  outline: 2px solid #c9ff3d;
+  outline-offset: 3px;
+}
+
+/* ---------- Project carousel: slider glare and impact reveal ---------- */
+
+.pj-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 24px;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.pj-slide[data-active="true"] .pj-impact-text {
+  animation: impact-reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes impact-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+/* ---------- Case study gallery Ken Burns drift ---------- */
+
+.gallery-item .gallery-ken {
+  position: absolute;
+  inset: 0;
+  animation: gallery-ken 16s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.gallery-item .gallery-ken[data-playing="true"] {
+  animation-play-state: running;
+}
+@keyframes gallery-ken {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.06) translate3d(-1.2%, -1%, 0);
+  }
+}
+
+/* ---------- Hero data ticker ---------- */
+
+.hero-ticker {
+  position: relative;
+  margin-top: 1.5rem;
+  max-width: 560px;
+  overflow: hidden;
+  border-top: 1px solid rgba(243, 240, 232, 0.08);
+  border-bottom: 1px solid rgba(243, 240, 232, 0.08);
+  padding: 0.55rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.hero-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: hero-ticker-scroll 38s linear infinite;
+}
+.hero-ticker-group {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-right: 2rem;
+}
+.hero-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-slate);
+}
+.hero-ticker-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #c9ff3d;
+}
+@keyframes hero-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Command palette ---------- */
+
+.shortcuts-card--search {
+  max-width: 560px;
+}
+.shortcuts-panel--search {
+  animation: palette-curtain 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes palette-curtain {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.palette-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  border-radius: 2px;
+  background: #c9ff3d;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.palette-row[data-active="true"]::before {
+  opacity: 1;
+}
+.palette-row[data-active="true"] .palette-index {
+  color: #c9ff3d;
+}
+
+/* ---------- Contact CTA wordmark ---------- */
+
+.contact-wordmark {
+  display: block;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 13vw, 11rem);
+  line-height: 0.85;
+  letter-spacing: -0.055em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(243, 240, 232, 0.18);
+  text-decoration: none;
+  transition: -webkit-text-stroke-color 0.5s ease, letter-spacing 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-wordmark:hover {
+  -webkit-text-stroke-color: transparent;
+  background: linear-gradient(100deg, #c9ff3d, #f3f0e8 42%, #7a6bff 74%, #ff7a52);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  letter-spacing: -0.035em;
+  animation: wordmark-shift 7s ease-in-out infinite alternate;
+}
+.contact-wordmark:focus-visible {
+  outline: 2px solid #c9ff3d;
+  outline-offset: 8px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ticker-track,
+  .gallery-item .gallery-ken,
+  .shortcuts-panel--search,
+  .pj-slide[data-active="true"] .pj-impact-text,
+  .contact-wordmark:hover {
+    animation: none;
+  }
+  .gallery-item .gallery-ken {
+    animation-play-state: paused;
+  }
+  .hero-ticker-track {
+    width: 100%;
+    overflow: hidden;
+  }
+}

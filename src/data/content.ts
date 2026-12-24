@@ -17,10 +17,10 @@ export const profile = {
   intro:
     "I build things that last. My work bridges data and decisions — from cleaning messy datasets to shipping full-stack applications. Every project starts with a question, not a framework.",
   stats: [
-    { value: "33", label: "Public repositories" },
+    { value: "27", label: "Public repositories" },
     { value: "18", label: "Certifications" },
     { value: "06", label: "Industry roles" },
-    { value: "10", label: "Flagship projects" },
+    { value: "11", label: "Flagship projects" },
   ],
 };
 
@@ -256,10 +256,10 @@ export const leadership = [
       "Certifications across data analytics, Python, SQL, machine learning, data visualisation, software engineering and AWS solutions architecture.",
   },
   {
-    title: "33 public repositories",
+    title: "27 public repositories",
     org: "github.com/BasaSohan",
     detail:
-      "Published projects across data analytics, deep learning, NLP, enterprise Java, microservices, DevOps and TypeScript web applications.",
+      "Published projects across data analytics, deep learning, NLP, EEG review pipelines, enterprise Java, microservices, DevOps and TypeScript web applications.",
   },
 ];
 
@@ -290,11 +290,58 @@ export interface Project {
   complexity?: "Low" | "Medium" | "High";
   challenges?: string[];
   solution?: string;
-  visual: "pulse" | "shield" | "chart" | "wave" | "cluster" | "grid" | "text" | "wine" | "mesh" | "orbit" | "cloud" | "spark";
+  visual: "pulse" | "shield" | "chart" | "wave" | "cluster" | "grid" | "text" | "wine" | "mesh" | "orbit" | "eeg" | "cloud" | "spark";
   accent: string;
 }
 
 export const projects: Project[] = [
+  {
+    slug: "neuro-agent",
+    title: "NeuroAgent — EEG Review Pipeline",
+    subtitle: "Five bounded agents, one deterministic policy, FBCNet v1 classification",
+    category: "AI / Neurotech",
+    year: "2026",
+    featured: true,
+    summary:
+      "An EEG motor-imagery review pipeline. A recording is uploaded, five bounded agents read it in order (validation, signal, prediction, decision, report), a deterministic policy authorises the verdict, and a human reviewer records a separate decision.",
+    impact:
+      "Turns an uploaded EEG recording into a traceable report: FBCNet v1 scores 0.6102 test accuracy on 708 held-out epochs, and calibrated confidence cuts ECE from 0.1226 to 0.0785.",
+    problem:
+      "EEG motor-imagery review depends on slow manual checks and model outputs that are hard to trust. A reviewer needs every number to trace back to the stage that produced it, and needs the acceptance rule to stay fixed.",
+    contribution:
+      "Built the FastAPI backend, the five-node LangGraph pipeline and the deterministic policy, trained and calibrated the FBCNet classifier, and built the React 19 review workspace with a Three.js landing scene.",
+    approach: [
+      "Store the uploaded recording unchanged and hash it before any stage reads it.",
+      "Clean the signal with MNE (160 Hz, 8–30 Hz band-pass, average reference) and measure quality per event-locked epoch.",
+      "Score left/right motor-imagery trials with the FBCNet v1 checkpoint and temperature-calibrated confidence.",
+      "Apply six deterministic policy gates and an immutable evidence bundle to authorise the verdict.",
+      "Record the human review (approve, mark uncertain or override) beside the automated verdict in an audit trail.",
+    ],
+    features: [
+      "Five bounded agents: validation, signal, prediction, decision and report.",
+      "Live review workspace with evidence checks, an animated agent pipeline and a Signal Lens for C3/Cz/C4 traces.",
+      "Deterministic policy v2.1 with six gates, six verdicts and a bounded recheck budget.",
+      "13 test modules, a Docker Compose demo and an optional n8n step-wise HTTP API.",
+    ],
+    results: [
+      { value: "0.6102", label: "FBCNet v1 test accuracy (708 epochs)" },
+      { value: "0.0785", label: "Calibrated ECE after temperature scaling" },
+      { value: "6", label: "Deterministic policy gates" },
+      { value: "5", label: "Bounded pipeline agents" },
+    ],
+    stack: ["Python", "FastAPI", "LangGraph", "PyTorch", "MNE", "React 19", "Three.js", "Docker"],
+    github: "https://github.com/BasaSohan/Neuro-Agent",
+    visual: "eeg",
+    accent: "#7fd4ff",
+    complexity: "High",
+    challenges: [
+      "A confident probability is not the same as a trustworthy prediction",
+      "One noisy epoch or flat channel can corrupt the verdict",
+      "Agents must recommend, and never rewrite the acceptance rule",
+    ],
+    solution:
+      "Calibrate FBCNet with temperature scaling (T = 1.6995), measure quality per event-locked epoch in a deterministic policy, and keep the automated verdict separate from the human review.",
+  },
   {
     slug: "maven-asd-detection",
     title: "MAVEN — ASD Detection Model",
@@ -772,7 +819,7 @@ export const moreProjects = [
   { name: "Data Cleaning & Quality Pipeline", desc: "Messy Titanic dataset (895×13) cleaned to 891×15 with 17 logged steps and a DQ score of 95.4/100.", url: "https://github.com/BasaSohan/DataAnalytics-L1-DataCleaning", tech: "Python · Pandas" },
   { name: "Retail Sales Exploratory Analysis", desc: "Revenue trends, cohorts, Pareto and seasonality on 34,500 retail transactions.", url: "https://github.com/BasaSohan/DataAnalytics-L1-EDARetailSales", tech: "Python · Jupyter" },
   { name: "Sales Forecasting", desc: "SARIMA, Prophet and XGBoost forecasts with anomaly detection and demand segmentation.", url: "https://github.com/BasaSohan/SalesForecasting_-Sohan_Basa-", tech: "Python · Prophet · XGBoost" },
-  { name: "House Price Prediction (2025)", desc: "Earlier notebook and report analysing housing features and model errors.", url: "https://github.com/BasaSohan/HousePricePrediction_-Sohan-Basa-", tech: "Jupyter Notebook" },
+  { name: "Portfolio — High-Tech 3D Site", desc: "This portfolio: Next.js 16, React Three Fiber scenes, motion and animated case studies.", url: "https://github.com/BasaSohan/portfolio-hightech", tech: "Next.js · TypeScript · Three.js" },
   { name: "MalCL — Continual Malware Classification", desc: "Continual-learning experiments for malware classification with documented benchmark results.", url: "https://github.com/BasaSohan/MalCL", tech: "Python" },
   { name: "Lenword — Founder Platform", desc: "TypeScript web platform with a PostgreSQL backend.", url: "https://github.com/BasaSohan/Lenword_founder.org", tech: "TypeScript · PL/pgSQL" },
   { name: "Secure E-Commerce Platform", desc: "Spring Security with JWT, RBAC, OAuth2, TOTP 2FA and tenant isolation.", url: "https://github.com/BasaSohan/week9-secure-ecommerce", tech: "Java · Spring Security" },

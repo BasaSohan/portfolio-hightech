@@ -6,7 +6,7 @@ import { useReducedMotion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Download, Mail } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { profile } from "@/data/content";
+import { profile, projects } from "@/data/content";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
 import { useIntroDone } from "@/components/providers/lenis-provider";
 import { Magnetic } from "@/components/motion/magnetic";
@@ -297,6 +297,28 @@ export function Hero() {
                 <div className="mono-label mt-1.5 !text-[0.6rem] text-dim">{s.label}</div>
               </div>
             ))}
+          </div>
+
+          {/* Data ticker: real figures from the profile and project data. */}
+          <div className="hero-ticker" aria-hidden="true">
+            <div className="hero-ticker-track">
+              {[0, 1].map((pass) => (
+                <div className="hero-ticker-group" key={pass}>
+                  {profile.stats.map((s) => (
+                    <span className="hero-ticker-item" key={`${pass}-${s.label}`}>
+                      <span className="hero-ticker-dot" />
+                      {s.value} {s.label}
+                    </span>
+                  ))}
+                  {projects.slice(0, 5).map((p) => (
+                    <span className="hero-ticker-item" key={`${pass}-${p.slug}`}>
+                      <span className="hero-ticker-dot" />
+                      {p.title} · {p.results[0]?.value ?? p.category}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

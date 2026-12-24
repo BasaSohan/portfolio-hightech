@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -24,6 +23,7 @@ import { ProjectVisual } from "@/components/project-visual";
 import { ProjectCoverStage } from "@/components/project-cover-stage";
 import { Reveal } from "@/components/reveal";
 import { ArchitectureDiagram } from "@/components/case-study/architecture-diagram";
+import { KenBurnsImage } from "@/components/case-study/ken-burns-image";
 import { CountUp } from "@/components/case-study/count-up";
 import { ReadingProgress } from "@/components/case-study/reading-progress";
 import { CaseStudyToc, type TocItem } from "@/components/case-study/toc";
@@ -398,12 +398,10 @@ export default async function ProjectPage({
                       <Reveal key={g.src} delay={(i % 2) * 0.05}>
                         <figure>
                           <a href={g.src} target="_blank" rel="noreferrer" className="gallery-item relative block aspect-[16/10] bg-[#101017]" aria-label={`Open larger image: ${g.caption}`}>
-                            <Image
+                            <KenBurnsImage
                               src={g.src}
                               alt={g.caption}
-                              fill
                               sizes="(max-width: 640px) 100vw, 460px"
-                              className="object-contain p-2"
                             />
                           </a>
                           <figcaption className="mt-2.5 text-[0.8rem] leading-snug text-muted">{g.caption}</figcaption>

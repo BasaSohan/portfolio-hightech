@@ -233,6 +233,55 @@ export function ProjectVisual({
           </g>
         )}
 
+        {visual === "eeg" && (
+          <g>
+            <circle cx="112" cy="110" r="76" fill={`url(#glow-${idBase})`} opacity="0.3" />
+            {/* electrode cap */}
+            <circle cx="112" cy="112" r="58" fill="none" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1.2" />
+            <circle cx="112" cy="112" r="37" fill="none" stroke="#ffffff" strokeOpacity="0.1" strokeDasharray="2 6" />
+            <path d="M104 56 L112 38 L120 56" fill="none" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1.2" strokeLinejoin="round" />
+            {[
+              { x: 112, y: 76, hot: true },
+              { x: 88, y: 90 },
+              { x: 136, y: 90 },
+              { x: 78, y: 116, hot: true },
+              { x: 146, y: 116 },
+              { x: 112, y: 112 },
+              { x: 96, y: 138 },
+              { x: 128, y: 138 },
+              { x: 112, y: 156, hot: true },
+            ].map((e, i) => (
+              <g key={i}>
+                {e.hot && <circle cx={e.x} cy={e.y} r="9" fill="none" stroke={accent} strokeOpacity="0.5" strokeWidth="1" />}
+                <circle cx={e.x} cy={e.y} r={e.hot ? 4 : 2.8} fill={e.hot ? accent : "#f3f0e8"} opacity={e.hot ? 1 : 0.55} />
+              </g>
+            ))}
+            {/* C3 / Cz / C4 traces */}
+            {[
+              { y: 72, color: accent, phase: 0.4 },
+              { y: 108, color: "#c9ff3d", phase: 1.9 },
+              { y: 144, color: "#7a6bff", phase: 3.2 },
+            ].map((ch, ci) => {
+              const pts = Array.from({ length: 32 }, (_, k) => {
+                const x = 196 + k * 6.2;
+                const env = Math.exp(-Math.pow((k - 17) / 9, 2));
+                const y = ch.y + (Math.sin(k * 0.85 + ch.phase) * 9 + Math.sin(k * 1.9 + ch.phase) * 4) * env;
+                return `${coord(x)},${coord(y)}`;
+              }).join(" ");
+              return (
+                <g key={ci}>
+                  <line x1="196" y1={ch.y} x2="392" y2={ch.y} stroke="#ffffff" strokeOpacity="0.07" />
+                  <polyline points={pts} fill="none" stroke={ch.color} strokeWidth={ci === 0 ? 2.2 : 1.5} strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="296.4" cy={coord(ch.y - 11)} r="3" fill={ch.color} />
+                </g>
+              );
+            })}
+            <rect x="196" y="36" width="44" height="18" rx="9" fill={accent} opacity="0.18" stroke={accent} strokeOpacity="0.5" />
+            <circle cx="208" cy="45" r="3" fill={accent} />
+            <rect x="216" y="42" width="18" height="2.5" rx="1.25" fill={accent} opacity="0.75" />
+          </g>
+        )}
+
         {visual === "orbit" && (
           <g>
             <circle cx="220" cy="110" r="26" fill={`url(#glow-${idBase})`} opacity="0.7" />

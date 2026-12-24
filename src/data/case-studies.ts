@@ -47,6 +47,70 @@ export const trackLabel: Record<Track, string> = {
 };
 
 export const caseStudies: Record<string, CaseStudy> = {
+  "neuro-agent": {
+    slug: "neuro-agent",
+    track: "AI & ML",
+    spotlight: true,
+    objectives: [
+      "Turn an uploaded EEG recording into a review-ready report by running five bounded agents in order.",
+      "Keep the acceptance rule deterministic so no agent can quietly redefine what is acceptable.",
+      "Score left/right motor-imagery trials with a trained FBCNet model and calibrated confidence.",
+      "Trace every number in the report to the stage that produced it.",
+      "Record the human reviewer decision beside the automated verdict without overwriting it.",
+    ],
+    contributions: [
+      "Built the FastAPI backend and the five-node LangGraph pipeline: validation, signal, prediction, decision and report.",
+      "Implemented deterministic policy v2.1 with six gates, six verdicts, frozen thresholds and a bounded recheck budget.",
+      "Trained FBCNet v1 and added temperature calibration (T = 1.6995) plus a CSP+LDA baseline on the same split.",
+      "Built the React 19 review workspace: upload, evidence checks, animated agent pipeline, Signal Lens and review brief.",
+      "Added a Docker Compose demo, an n8n step-wise HTTP API, a JSONL reviewer feedback store and 13 test modules.",
+    ],
+    architectureSummary:
+      "One FastAPI process serves the JSON API and the built React app. An upload is stored and hashed, then passes through validation, MNE signal cleaning, FBCNet prediction, the deterministic policy and the evidence report. The review workspace polls each stage and shows the automated verdict beside the human decision.",
+    architecture: [
+      { title: "Ingestion", note: "FastAPI + Pydantic", items: ["Multipart upload (.edf, .fif, .bdf)", "Stored unchanged and hashed first", "/jobs, /live-jobs and /internal/* step routes"] },
+      { title: "Signal", note: "MNE + NumPy", items: ["160 Hz, 8–30 Hz band-pass", "Average reference, 0.5–3.5 s trials locked to T1/T2", "Per-epoch quality: >25% above 300 µV or flat channel = poor"] },
+      { title: "Prediction", note: "PyTorch", items: ["FBCNet v1 (64 ch, 481 samples)", "Temperature calibration (T = 1.6995)", "CSP+LDA baseline (0.5537)"] },
+      { title: "Policy", note: "v2.1, deterministic", items: ["6 gates: input_valid · signal_quality · classification_available · enough_trials · trial_agreement · confidence_discriminative", "6 verdicts with a bounded recheck budget"] },
+      { title: "Evidence & review", note: "Audit trail", items: ["Immutable EvidenceBundle (schema 1.0)", "Human approve / mark_uncertain / override", "JSONL feedback store"] },
+    ],
+    stackGroups: [
+      { label: "Backend", items: ["Python", "FastAPI", "uvicorn", "Pydantic", "LangGraph"] },
+      { label: "Signal & model", items: ["MNE", "NumPy", "PyTorch", "FBCNet v1", "CSP+LDA baseline", "Temperature calibration"] },
+      { label: "Frontend", items: ["React 19", "Vite 8", "Tailwind CSS 4", "Three.js", "Radix UI", "Lucide"] },
+      { label: "Platform & QA", items: ["Docker Compose", "n8n webhook", "13 test modules"] },
+    ],
+    workflow: [
+      { title: "Upload and validate", detail: "The recording is stored unchanged and hashed before any stage reads it; validation checks channels, sampling rate and T1/T2 events." },
+      { title: "Clean and measure", detail: "The signal stage applies 160 Hz resampling, an 8–30 Hz band-pass and average reference, then cuts 0.5–3.5 s trials locked to T1/T2." },
+      { title: "Predict with calibration", detail: "FBCNet v1 scores the trials and returns the predicted hand, per-class probabilities, vote counts and calibration metadata." },
+      { title: "Apply the policy", detail: "Six deterministic gates run in strict order and return ACCEPT, ACCEPT_WITH_WARNING, RECHECK_QUALITY, RETURN_UNCERTAIN, REQUEST_HUMAN_REVIEW or REJECT_INVALID_INPUT." },
+      { title: "Build the evidence report", detail: "Provenance, measurements, signals, gates and allowed actions go into an immutable evidence bundle and JobReport; the workspace polls live updates." },
+      { title: "Human review", detail: "A reviewer records approve, mark_uncertain or override with a comment; the automated verdict is preserved beside it." },
+    ],
+    challenges: [
+      {
+        challenge: "The model was overconfident: mean confidence was 0.7225 while test accuracy was 0.6102.",
+        solution: "Fit temperature scaling on validation (T = 1.6995). On 708 held-out epochs ECE fell from 0.1226 to 0.0785 and Brier score from 0.521 to 0.4944.",
+      },
+      {
+        challenge: "One noisy epoch or a flat channel can corrupt the verdict.",
+        solution: "Gate on per-epoch quality: more than 25% of epochs above 300 µV or any flat EEG channel is poor quality, which triggers a recheck or human review.",
+      },
+      {
+        challenge: "A language model should not be able to rewrite the acceptance rule.",
+        solution: "Keep policy v2.1 deterministic with frozen thresholds recorded in evidence.provenance.thresholds, and authorise actions only from the evidence allowlist.",
+      },
+      {
+        challenge: "Live progress stayed on working when only the final report held completed updates.",
+        solution: "Merge the report's completed agent updates into the polled list on the client when the live entry settles, without changing the stored server state.",
+      },
+    ],
+    outcome:
+      "Ships a five-agent EEG review pipeline on FastAPI with deterministic policy v2.1, FBCNet v1 at 0.6102 test accuracy on 708 held-out epochs, calibrated confidence (ECE 0.0785), a 13-module test suite and a Docker Compose demo.",
+    gallery: [],
+  },
+
   "maven-asd-detection": {
     slug: "maven-asd-detection",
     track: "AI & ML",
